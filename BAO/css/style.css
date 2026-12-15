@@ -49,10 +49,15 @@ body[data-face="peur"] .cheeks {fill:#ffd0c4}
 @keyframes tremble {25% {transform:translateX(-1.5%)} 75% {transform:translateX(1.5%)}}
 @keyframes droop {20%,80% {transform:translateY(4%) scaleY(.95) rotate(-3deg)}}
 /* Scène des exercices de respiration */
-#stage {position:absolute; height:100%; aspect-ratio:1; display:none; overflow:visible}
+#light {position:absolute; height:108%; aspect-ratio:1; border-radius:50%; background:#74c9ff; box-shadow:0 0 32px #65bbff; display:none}
+.breath #light {display:block}
+.breath #bao {height:60%}
+/* Dessin de l’exercice, sous BAO : BAO reste au centre et cliquable comme avant */
+#stage {display:none; width:min(62%,210px); height:auto; aspect-ratio:1; margin:-6px auto 10px; overflow:visible}
 .breath #stage {display:block}
-body[data-state="breath"] .land {height:clamp(220px,44svh,400px)}
-.breath #bao {height:30%; width:30%; inset:auto -2% -4% auto}
+body[data-state="breath"] .land {height:clamp(130px,26svh,260px)}
+body[data-state="breath"] h1 {margin-top:6px}
+body[data-state="breath"] p {margin-bottom:4px}
 .stop {background:#e5efdf; color:#275548; min-height:44px; font-size:16px}
 .go {font-size:21px}
 .dot {fill:#e2574c; stroke:#fff; stroke-width:3}
@@ -89,6 +94,7 @@ body.poche[data-state="prepare"] .land {height:clamp(150px,30svh,300px)}
 .poche #actions button.stop {background:#fff; font-size:17px}
 .poche .land:before,.poche .land:after {color:#fff200}
 .poche a {color:#fff}
+.poche #light {background:#fff; box-shadow:0 0 36px #fff200}
 .poche .dot {fill:#fff200; stroke:#1a1300; stroke-width:4}
 .poche .v-cone {fill:#5a2a10}
 .poche .v-lava {fill:#ff7a00}

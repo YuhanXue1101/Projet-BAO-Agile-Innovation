@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,10 +26,11 @@
 <article><h2>Appui prolongé</h2><button id="hold">Maintenir 2 secondes</button>
 <output id="result">En attente</output></article>
 </main>
+<script src="../js/voice.js"></script>
 <script type="module">
 import {startMotion, stopMotion} from "../js/motion.js";
 import {startAudio, stopAudio} from "../js/audio.js";
-import {speak, silence} from "../js/voice.js";
+const {speak, silence} = window.BAO;
 const el = id => document.getElementById(id);
 const show = (id, value) => el(id).textContent = value;
 show("secure", window.isSecureContext ? "Contexte sécurisé. Teste chaque fonction séparément." : "Contexte non sécurisé. Ouvre la page en HTTPS sur iPhone.");

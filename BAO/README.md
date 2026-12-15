@@ -1,6 +1,6 @@
 # BAO — Bulbe à Optimisme
 
-Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nommer une émotion puis propose cinq respirations guidées. Ce prototype utilise HTML5, SVG, CSS3 et des modules JavaScript natifs. Il fonctionne sans compilation, bibliothèque externe, serveur applicatif ni base de données.
+Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nommer une émotion puis propose cinq respirations guidées. Ce prototype utilise HTML5, SVG, CSS3 et des scripts JavaScript natifs. Il fonctionne sans compilation, bibliothèque externe, serveur applicatif ni base de données.
 
 ## Première utilisation sur Windows
 
@@ -8,7 +8,7 @@ Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nom
 2. Ouvrir les extensions avec Ctrl+Maj+X. Chercher **Live Server** de Ritwick Dey et installer cette extension si nécessaire.
 3. Faire un clic droit sur index.html, puis choisir **Open with Live Server**. Garder VS Code ouvert. Utiliser l’adresse affichée dans le navigateur.
 4. Autre possibilité avec Python installé, ouvrir le terminal PowerShell dans BAO et exécuter `python -m http.server 8173 --bind 127.0.0.1`. Ouvrir http://127.0.0.1:8173/ puis arrêter le serveur avec Ctrl+C après le test.
-5. Éviter le double-clic sur le fichier HTML. Les navigateurs peuvent bloquer les modules en mode fichier local.
+5. Le plus simple : double-cliquer sur index.html. La page principale fonctionne aussi sans serveur (scripts classiques, chargés dans l’ordre par index.html). Le diagnostic des capteurs demande toujours un serveur ou GitHub Pages.
 
 ## Essai à la souris ou au doigt
 
@@ -16,7 +16,7 @@ Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms
 
 | Émotion | Exercice | Déroulé à l’écran | Durée |
 | --- | --- | --- | --- |
-| Colère | 🌋 Le volcan | La lave monte (inspirer fort en levant les bras), le volcan explose (souffler d’un coup en baissant les bras), puis une pause calme | 5 × (3 + 1,5 + 1,5 s) |
+| Colère | 🌋 Le volcan | La lave monte (inspirer fort en levant les bras), le volcan explose (souffler d’un coup en baissant les bras), puis une pause calme | 5 × (4,5 + 1,5 + 1,5 s) |
 | Peur | ✋ La main | Un point monte le long d’un doigt (inspirer) puis redescend (expirer), du pouce au petit doigt | 5 × (3,5 + 3,5 s) |
 | Tristesse | 🍫 La tablette de chocolat | Un point suit un côté du carré (inspirer 4 s) puis le côté suivant (expirer 4 s) | 4 × (4 + 4 s) |
 | Joie | ♾️ Le grand huit | Un point suit la boucle gauche d’un 8 couché (inspirer) puis la boucle droite (expirer) : pour canaliser la joie débordante | 5 × (3 + 3 s) |
@@ -29,7 +29,7 @@ Le bouton **🎒 Mode poche** en haut de l’écran active une version utilisabl
 
 - **Couleurs vives** et contrastées, textes et boutons plus gros.
 - **Voix** : la voix est rallumée automatiquement. BAO lit une présentation faite pour l’oreille (« pose ta main sur ta jambe… »), puis donne une consigne courte à chaque phase (« L’index. Monte et inspire », « Boum ! »).
-- **Sons** : son qui monte = inspirer, son qui descend = expirer, explosion pour le volcan, petits tics pour compter les secondes de la tablette de chocolat.
+- **Sons** : un bruit doux d’inspiration puis de souffle guide chaque respiration, dans tous les exercices ; petits tics pour compter les secondes de la tablette de chocolat.
 - **Vibrations** sur Android (Safari sur iPhone ne les gère pas).
 - **Écran maintenu allumé** pendant l’exercice quand le navigateur le permet, pour que le guidage ne s’arrête pas.
 

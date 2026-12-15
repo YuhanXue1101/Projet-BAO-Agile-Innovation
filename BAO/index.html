@@ -3,11 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BAO · Bulbe à Optimisme</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=6">
 <header><strong>bao<span>.</span></strong><div class="toggles"><button id="pocket" aria-pressed="false" title="Couleurs vives et guidage par la voix et les sons, sans regarder l’écran">🎒 Mode poche</button><button id="voice" aria-pressed="true">Voix activée</button></div></header>
 <main>
 <div class="land">
-<svg id="stage" viewBox="0 0 200 200" aria-hidden="true"></svg>
+<div id="light"></div>
 <button id="bao" disabled aria-label="Réveiller BAO">
 <svg viewBox="0 0 300 290" aria-hidden="true">
 <defs><radialGradient id="bulb" cx=".4" cy=".35" r=".66"><stop stop-color="#fffef0"/><stop offset=".72" stop-color="#fff5ce"/><stop offset="1" stop-color="#ffce91"/></radialGradient></defs>
@@ -40,9 +40,15 @@
 <g class="sleep" fill="#43796d" font-size="24" font-weight="bold"><text x="225" y="94">z</text><text x="247" y="68" font-size="32">Z</text></g>
 </svg></button></div>
 <section aria-live="polite"><h1 id="title">Bonjour, je suis BAO</h1><p id="hint">Ton petit bulbe à optimisme</p></section>
+<svg id="stage" viewBox="0 0 200 200" aria-hidden="true"></svg>
 <div id="actions"><button id="start">Activer BAO</button></div>
 <p id="off" hidden>Tape deux fois sur BAO pour l’éteindre.</p>
 </main>
 <footer><a href="tests/sensors.html">Diagnostic des capteurs</a></footer>
-<script type="module" src="js/app.js"></script>
+<script src="js/voice.js?v=6"></script>
+<script src="js/sound.js?v=6"></script>
+<script src="js/exercises.js?v=6"></script>
+<script src="js/emotions.js?v=6"></script>
+<script src="js/breathing.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </html>
