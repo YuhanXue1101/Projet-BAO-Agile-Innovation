@@ -28,6 +28,24 @@ body[data-state="choose"] h1 {margin:10px auto 16px}
 svg {width:100%; height:100%; overflow:visible}
 .awake,.up .sleep {display:none}
 .up .awake {display:inline}
+/* Visage d’émotion temporaire, posé par app.js via data-face */
+.face {display:none}
+body[data-face] .base {display:none}
+body[data-face="joie"] .face.joie, body[data-face="colere"] .face.colere,
+body[data-face="peur"] .face.peur, body[data-face="tristesse"] .face.tristesse {display:inline}
+body[data-face="colere"] .cheeks {fill:#ff6f61}
+body[data-face="peur"] .cheeks {fill:#ffd0c4}
+#bao svg {transform-origin:50% 90%}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-face="joie"] #bao svg {animation:hop .6s ease-in-out 3}
+  body[data-face="colere"] #bao svg {animation:shake .12s linear 10}
+  body[data-face="peur"] #bao svg {animation:tremble .08s linear 20}
+  body[data-face="tristesse"] #bao svg {animation:droop 3.5s ease-in-out}
+}
+@keyframes hop {50% {transform:translateY(-8%) scale(1.03)}}
+@keyframes shake {25% {transform:rotate(-3deg)} 75% {transform:rotate(3deg)}}
+@keyframes tremble {25% {transform:translateX(-1.5%)} 75% {transform:translateX(1.5%)}}
+@keyframes droop {20%,80% {transform:translateY(4%) scaleY(.95) rotate(-3deg)}}
 #light {position:absolute; height:108%; aspect-ratio:1; border-radius:50%; background:#74c9ff; box-shadow:0 0 32px #65bbff; display:none}
 .breath #light {display:block}
 .breath #bao {height:60%}

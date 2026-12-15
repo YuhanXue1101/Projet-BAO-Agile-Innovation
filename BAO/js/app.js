@@ -6,7 +6,19 @@ const get = id => document.getElementById(id);
 const actions = get("actions");
 let state = "home";
 let voice = true;
-let timer, countdown, tapTimer, stopAnimation, firstTap = -Infinity;
+let timer, countdown, tapTimer, faceTimer, stopAnimation, firstTap = -Infinity;
+
+// BAO mime l’émotion choisie quelques secondes, puis reprend son visage de base.
+const FACE_DURATION = 3500;
+function showFace(id) {
+  clearTimeout(faceTimer);
+  document.body.dataset.face = id;
+  faceTimer = setTimeout(clearFace, FACE_DURATION);
+}
+function clearFace() {
+  clearTimeout(faceTimer);
+  delete document.body.dataset.face;
+}
 
 // Chaque transition libère les ressources de l’écran précédent.
 function screen(next, title, hint = "") {
@@ -20,6 +32,7 @@ function screen(next, title, hint = "") {
   document.body.classList.toggle("breath", next === "breath");
   document.body.dataset.state = next;
   if (next === "home" || next === "choose") delete document.body.dataset.emotion;
+  if (next !== "prepare") clearFace();
   get("bao").disabled = next === "home";
   get("bao").setAttribute("aria-label", next === "sleep" ? "Réveiller BAO" : "Éteindre BAO");
   get("off").hidden = next === "home" || next === "sleep";
@@ -88,6 +101,7 @@ function select(emotion) {
   document.body.dataset.emotion = emotion.id;
   const title = emotion.preview ? emotion.label : "Super !";
   screen("prepare", title, emotion.preview ? emotion.preview() : "Merci de partager ta joie !");
+  showFace(emotion.id);
   if (!emotion.preview) say(title);
 
   // L’invitation fait partie des cinq secondes qui suivent le choix.
