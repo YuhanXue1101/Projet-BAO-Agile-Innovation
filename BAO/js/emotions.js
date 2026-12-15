@@ -1,4 +1,4 @@
-﻿import { startAudio, stopAudio } from "./audio.js";
+import { startAudio, stopAudio } from "./audio.js";
 import { startMotion, stopMotion } from "./motion.js";
 
 // US-03 : mesurer le bruit ambiant, puis chercher un son continu.
@@ -39,41 +39,20 @@ function anger({ hint, progress, fail }) {
   return stopAudio;
 }
 
-// US-05 : mesurer chaque demi-oscillation entière. Une inversion rapide
-// invalide la série au lieu d’être ignorée et de masquer une secousse.
+// US-05 : en portrait, compter quatre impulsions latérales alternées.
+// Ignorer les petites vibrations et les changements de sens trop rapides.
 export function rockingDetector() {
-  let last, direction = 0, start, count = 0, impulse = 0, sustained = 0;
-  let blockedUntil = 0;
-  function reset() {
-    count = direction = impulse = sustained = 0;
-  }
-  return (x, now, threshold = .72) => {
-    const dt = now - last;
-    last = now;
-    if (dt > 200 || now - start > 2100) reset();
-    // Laisser le téléphone se stabiliser après un à-coup violent.
-    if (Math.abs(x) > 6 * threshold) {
-      reset();
-      blockedUntil = now + 600;
+  let direction = 0, last = 0, count = 0;
+  return (x, now, threshold = .68) => {
+    if (now - last > 2200) {
+      direction = 0;
+      count = 0;
     }
-    if (now < blockedUntil) return 0;
-
-    // Un seuil bas autour de zéro filtre les petites vibrations.
-    const sign = Math.sign(x);
-    if (Math.abs(x) >= .35 * threshold && sign !== direction) {
-      if (direction) {
-        const duration = now - start;
-        // L’intégrale de l’accélération favorise les gestes amples et réguliers.
-        const valid = duration >= 450 && duration <= 2100 &&
-          sustained >= 120 && impulse >= .28 * threshold;
-        count = valid ? count + 1 : 0;
-      }
-      direction = sign;
-      start = now;
-      impulse = sustained = 0;
-    } else if (direction && sign === direction) {
-      impulse += Math.abs(x) * dt / 1000;
-      if (Math.abs(x) >= threshold) sustained += dt;
+    if (Math.abs(x) >= threshold && Math.sign(x) !== direction &&
+        (!direction || now - last >= 280)) {
+      direction = Math.sign(x);
+      last = now;
+      count++;
     }
     return Math.min(1, count / 4);
   };
@@ -98,7 +77,7 @@ function sadness({ hint, progress, fail }) {
       // Retirer la composante fixe liée à l’inclinaison initiale.
       if (baseline === undefined) baseline = raw;
       baseline += .025 * (raw - baseline);
-      progress(detect(raw - baseline, now, .95));
+      progress(detect(raw - baseline, now, 1.1));
     }
   }, false);
   return stopMotion;

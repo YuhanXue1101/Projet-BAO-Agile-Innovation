@@ -31,6 +31,7 @@ function screen(next, title, hint = "") {
   stopAnimation = null;
   silence();
   get("bao").classList.remove("swallow");
+  get("bao").style.removeProperty("--inflation");
   state = next;
   document.body.classList.toggle("up", !["home", "sleep"].includes(next));
   document.body.classList.toggle("breath", next === "breath");
@@ -39,7 +40,7 @@ function screen(next, title, hint = "") {
     delete document.body.dataset.emotion;
     resetTap();
   }
-  if (next !== "prepare") clearFace();
+  clearFace();
   get("bao").disabled = next === "home";
   get("bao").setAttribute("aria-label", next === "sleep" ? "Réveiller BAO" : "Rendormir BAO");
   get("off").hidden = next === "home" || next === "sleep";
@@ -128,10 +129,16 @@ function interact(emotion) {
   function complete() {
     if (active) prepare(emotion.success, "", null);
   }
+  function showProgress(value) {
+    bar.value = value;
+    if (emotion.id === "colere") {
+      get("bao").style.setProperty("--inflation", 1 + .12 * value);
+    }
+  }
   function progress(value) {
     if (!active || holding) return;
     clearTimeout(noData);
-    bar.value = value;
+    showProgress(value);
     if (value >= 1) complete();
   }
   function fail(message) {
@@ -148,7 +155,7 @@ function interact(emotion) {
     if (!holding) return;
     holding = false;
     cancelAnimationFrame(frame);
-    bar.value = 0;
+    showProgress(0);
   }
   hold.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0 || holding) return;
@@ -157,7 +164,7 @@ function interact(emotion) {
     const start = performance.now();
     function tick() {
       if (!active || !holding) return;
-      bar.value = (performance.now() - start) / 2000;
+      showProgress(Math.min(1, (performance.now() - start) / 2000));
       if (bar.value >= 1) prepare("Merci d’être là !", "", null);
       else frame = requestAnimationFrame(tick);
     }

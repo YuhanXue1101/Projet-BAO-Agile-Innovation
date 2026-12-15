@@ -39,13 +39,20 @@ body[data-face="peur"] .cheeks {fill:#ffd0c4}
 #bao svg {transform-origin:50% 90%}
 @media (prefers-reduced-motion:no-preference) {
   body[data-face="joie"] #bao svg {animation:hop .6s ease-in-out 3}
-  body[data-face="colere"] #bao svg {animation:shake .12s linear 10}
-  body[data-face="peur"] #bao svg {animation:tremble .08s linear 20}
+  body[data-face="colere"] #bao svg {animation:inflate 3.5s ease-in-out}
+  body[data-face="peur"] #bao svg {animation:shrink 3.5s ease-in-out}
   body[data-face="tristesse"] #bao svg {animation:droop 3.5s ease-in-out}
 }
 @keyframes hop {50% {transform:translateY(-8%) scale(1.03)}}
-@keyframes shake {25% {transform:rotate(-3deg)} 75% {transform:rotate(3deg)}}
-@keyframes tremble {25% {transform:translateX(-1.5%)} 75% {transform:translateX(1.5%)}}
+/* Pieds fixes, mouvements lents sans secousses. */
+@keyframes inflate {
+  0%,100% {transform:scale(1)}
+  45%,70% {transform:scale(1.24,1.14)}
+}
+@keyframes shrink {
+  0%,100% {transform:scale(1)}
+  30%,72% {transform:scale(.68)}
+}
 @keyframes droop {20%,80% {transform:translateY(4%) scaleY(.95) rotate(-3deg)}}
 #light {position:absolute; height:108%; aspect-ratio:1; border-radius:50%; background:#74c9ff; box-shadow:0 0 32px #65bbff; display:none}
 .breath #light {display:block}
@@ -77,10 +84,10 @@ body[data-state="interact"] #hint {margin-bottom:10px}
 .secondary,.hold {font-size:16px; min-height:44px; padding:8px 12px}
 .secondary {color:#204940; background:#ffffffb8}
 .hold {touch-action:none}
-.swallow svg {animation:swallow 1.15s ease-in-out}
-@keyframes swallow {
-  30% {transform:scale(1.12,1.04)}
-  60% {transform:translateY(6%) scale(1.12,.84)}
-  80% {transform:scale(.94,1.05)}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-emotion="colere"][data-state="interact"] #bao svg {
+    scale:var(--inflation,1);
+    transition:scale .22s ease-out;
+  }
+  .swallow svg {animation:inflate 1.7s ease-in-out}
 }
-@media (prefers-reduced-motion:reduce) {.swallow svg {animation:none}}

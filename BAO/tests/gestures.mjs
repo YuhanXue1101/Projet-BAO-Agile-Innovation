@@ -9,33 +9,24 @@ assert.equal(blow(.002, 740), 0);
 for (let t = 760; t <= 1440; t += 20) blow(.08, t);
 assert.equal(blow(.08, 1460), 1);
 
-// Simuler un accéléromètre à plusieurs fréquences, y compris les secousses
-// dont seule une inversion sur deux était autrefois comptée.
-function simulate(halfPeriod, amplitude, step = 20) {
-  const detect = rockingDetector();
-  let peak = 0;
-  for (let t = 0; t <= 9000; t += step) {
-    const x = amplitude * Math.sin(Math.PI * t / halfPeriod);
-    peak = Math.max(peak, detect(x, t));
-  }
-  return peak;
-}
-for (const step of [16, 33, 50, 100]) {
-  for (const fast of [100, 180, 300, 350]) {
-    assert.equal(simulate(fast, 3, step), 0);
-  }
-  assert.equal(simulate(1000, .6, step), 0);
-  assert.equal(simulate(550, 1.1, step), 1);
-  assert.equal(simulate(850, .85, step), 1);
-  assert.equal(simulate(900, 1.4, step), 1);
-  assert.equal(simulate(1250, 1.2, step), 1);
-  assert.equal(simulate(1000, 7, step), 0);
-}
+// Quatre impulsions légères et alternées suffisent, sans maintien prolongé.
 const rock = rockingDetector();
-for (let t = 0; t < 2000; t += 20) rock(t < 1000 ? 1 : -1, t);
-assert.equal(rock(1, 2000), .5);
-assert.equal(rock(-1, 2100), 0);
-assert.equal(rock(0, 5000), 0);
+assert.equal(rock(.66, 0), 0);
+assert.equal(rock(.7, 100), .25);
+assert.equal(rock(-.7, 310), .25);
+assert.equal(rock(-.7, 400), .5);
+assert.equal(rock(-.8, 750), .5);
+assert.equal(rock(.7, 900), .75);
+assert.equal(rock(-.7, 1300), 1);
+assert.equal(rock(.1, 3600), 0);
+for (const step of [16, 33, 50, 100]) {
+  const detect = rockingDetector();
+  let value = 0;
+  for (let t = 0; t < 3000; t += step) {
+    value = detect(.75 * Math.sin(Math.PI * t / 600), t);
+  }
+  assert.equal(value, 1);
+}
 
 const hug = hugDetector();
 for (let t = 0; t < 3000; t += 50) assert.equal(hug(0,0,t), 0);
