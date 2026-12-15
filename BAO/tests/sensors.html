@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostic BAO</title>
+<link rel="stylesheet" href="../css/style.css">
+<main class="diagnostic">
+<a href="../index.html">← Accueil BAO</a>
+<h1>Diagnostic des capteurs</h1>
+<p id="secure"></p>
+<article><h2>Mouvements</h2>
+<button id="motion">Autoriser et tester</button><button id="off">Arrêter</button>
+<output id="devicemotion">Mouvement • non demandé</output>
+<output id="acc"></output><output id="gyro"></output>
+<output id="deviceorientation">Orientation • non demandée</output>
+<output id="angles"></output>
+</article>
+<article><h2>Microphone</h2>
+<p>Seul le niveau sonore est calculé. Aucun son enregistré ou envoyé.</p>
+<button id="mic">Tester le micro</button><button id="mute">Arrêter</button>
+<output id="permission">Non demandé</output>
+<meter id="meter" min="0" max="1" value="0" aria-label="Amplitude"></meter>
+<span id="level"></span></article>
+<article><h2>Voix française</h2><button id="talk">Dire « Bonjour »</button>
+<output id="speech">Non testée</output></article>
+<article><h2>Appui prolongé</h2><button id="hold">Maintenir 2 secondes</button>
+<output id="result">En attente</output></article>
+</main>
+<script type="module">
+import {startMotion, stopMotion} from "../js/motion.js";
+import {startAudio, stopAudio} from "../js/audio.js";
+import {speak, silence} from "../js/voice.js";
+const el = id => document.getElementById(id);
+const show = (id, value) => el(id).textContent = value;
+show("secure", window.isSecureContext ? "Contexte sécurisé. Teste chaque fonction séparément." : "Contexte non sécurisé. Ouvre la page en HTTPS sur iPhone.");
+const names = {devicemotion:"Mouvement", deviceorientation:"Orientation"};
+function report(type, status) {
+  show(type, names[type] + " • " + status);
+}
+function display(id, label, values, fields, unit) {
+  const numbers = fields.map(key => values?.[key]);
+  const valid = numbers.every(Number.isFinite);
+  const lines = numbers.map((n,i) => fields[i] + " " + (Number.isFinite(n) ? n.toFixed(2) : "—"));
+  if (valid && id === "acc") lines.push("Total " + Math.hypot(...numbers).toFixed(2));
+  show(id, label + " (" + unit + ")\n" + (numbers.some(Number.isFinite) ? lines.join("  ") : "Données indisponibles"));
+}
+const angles = ["alpha","beta","gamma"];
+function read(type, event) {
+  if (type === "deviceorientation") return display("angles","Orientation",event,angles,"°");
+  const linear = Number.isFinite(event.acceleration?.x);
+  display("acc", linear ? "Accélération" : "Accélération avec gravité",
+    linear ? event.acceleration : event.accelerationIncludingGravity, ["x","y","z"], "m/s²");
+  display("gyro","Gyroscope",event.rotationRate,angles,"°/s");
+}
+el("motion").onclick = () => {
+  for (const type in names) report(type,"Demande en cours");
+  show("acc","Accéléromètre • aucune mesure reçue");
+  show("gyro","Gyroscope • aucune mesure reçue");
+  show("angles","Orientation • aucune mesure reçue");
+  startMotion(report,read);
+};
+el("off").onclick = () => {
+  stopMotion();
+  for (const type in names) report(type,"Arrêté");
+  for (const id of ["acc","gyro","angles"]) show(id,"");
+};
+el("mic").onclick = () => startAudio(status => show("permission",status), value => {
+  el("meter").value = value;
+  show("level", (value * 100).toFixed(2) + " % RMS");
+});
+el("mute").onclick = () => {
+  stopAudio();
+  show("permission","Arrêté");
+  el("meter").value = 0;
+  show("level","");
+};
+el("talk").onclick = () => speak("Bonjour, je suis BAO !", status => show("speech",status));
+// US-04 : ce test mesure une durée, jamais une pression physique.
+const hold = el("hold");
+let timer;
+hold.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  hold.setPointerCapture(event.pointerId);
+  show("result","Garde le doigt posé…");
+  timer = setTimeout(() => {
+    timer = null;
+    show("result","Appui de 2 secondes détecté !");
+  },2000);
+};
+function cancel() {
+  if (!timer) return;
+  clearTimeout(timer);
+  timer = null;
+  show("result","Appui interrompu");
+}
+hold.onlostpointercapture = hold.onpointercancel = cancel;
+hold.oncontextmenu = event => event.preventDefault();
+function stopAll() {
+  cancel();
+  el("mute").click();
+  el("off").click();
+  silence();
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopAll(); });
+window.addEventListener("pagehide", stopAll);
+</script>
+</html>

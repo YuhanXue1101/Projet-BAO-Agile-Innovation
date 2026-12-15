@@ -1,0 +1,31 @@
+﻿// Appeler les deux demandes directement depuis le même geste sur iOS.
+let session = 0;
+const listeners = [];
+export function stopMotion() {
+  session++;
+  for (const [type, handler] of listeners) window.removeEventListener(type, handler);
+  listeners.length = 0;
+}
+export function startMotion(report, data) {
+  stopMotion();
+  const current = session;
+  async function enable(api, type) {
+    if (!window.isSecureContext || !api) return report(type, "Indisponible");
+    try {
+      const explicit = typeof api.requestPermission === "function";
+      if (explicit && await api.requestPermission() !== "granted") {
+        if (current === session) report(type, "Autorisation refusée");
+        return;
+      }
+      if (current !== session) return;
+      report(type, explicit ? "Autorisation accordée" : "Sans demande explicite");
+      const handler = event => data(type, event);
+      listeners.push([type, handler]);
+      window.addEventListener(type, handler);
+    } catch (error) {
+      if (current === session) report(type, "Accès impossible • " + error.name);
+    }
+  }
+  enable(window.DeviceMotionEvent, "devicemotion");
+  enable(window.DeviceOrientationEvent, "deviceorientation");
+}

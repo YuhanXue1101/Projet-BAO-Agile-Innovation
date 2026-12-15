@@ -1,0 +1,39 @@
+﻿* {box-sizing:border-box}
+body {margin:0; color:#204940; background:#fffaf0; font:17px/1.45 "Trebuchet MS",system-ui,sans-serif; text-align:center; min-height:100vh; display:flex; flex-direction:column}
+header,main,footer {width:min(100%,480px); margin:auto; padding:12px 20px}
+header {display:flex; align-items:center; justify-content:space-between; margin-top:0}
+strong {font:bold 40px/1 system-ui; letter-spacing:-3px}
+strong span {color:#eb8454}
+button {border:0; background:#216755; color:white; border-radius:22px; min-height:54px; padding:10px 18px; font: bold 18px system-ui; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
+button:active:enabled {transform:scale(.97)}
+#voice,#home {background:#e5efdf; color:#275548; font-size:15px; min-height:44px}
+#home {background:transparent; margin-top:8px}
+.land {position:relative; display:grid; place-items:center; height:clamp(170px,36vh,340px); background:radial-gradient(ellipse closest-side,#e3f3d9 60%,transparent 100%)}
+.land:before,.land:after {content:"✦"; position:absolute; color:#efac40; font-size:34px; left:9%; top:26%}
+.land:after {left:auto; right:8%; top:60%; font-size:25px}
+#bao {position:absolute; height:100%; padding:0; background:none; cursor:default; width:80%}
+#bao:enabled {cursor:pointer}
+svg {width:100%; height:100%; overflow:visible}
+.awake,.up .sleep {display:none}
+.up .awake {display:inline}
+#light {position:absolute; height:108%; aspect-ratio:1; border-radius:50%; background:#74c9ff; box-shadow:0 0 32px #65bbff; display:none}
+.breath #light {display:block}
+.breath #bao {height:60%}
+h1 {font-size:clamp(24px,6vw,32px); line-height:1.15; margin:16px 0 8px; letter-spacing:-.7px}
+p {margin:0 0 20px}
+#actions {display:grid; gap:12px; max-width:360px; margin:auto}
+#actions.grid {grid-template-columns:1fr 1fr}
+.grid button {color:#392f28; padding:12px 4px; min-height:64px}
+.colere {background:#ff9288}
+.peur {background:#ffde76}
+.tristesse {background:#9cd4fc}
+.joie {background:#9be0aa}
+footer {margin-bottom:0}
+a {color:#48685f; font-size:14px; padding:10px; display:inline-block}
+@media(max-height:650px){header,main,footer{padding:5px 12px}.land{height:28vh}h1{margin-top:8px}p{margin-bottom:10px}}
+/* Banc de test */
+.diagnostic {text-align:left; overflow-wrap:anywhere}
+article {background:white; border-radius:20px; padding:16px; margin-bottom:16px}
+h2 {font-size:21px; margin:0 0 10px}
+output {display:block; white-space:pre-line; margin:10px 0; font-variant-numeric:tabular-nums}
+.diagnostic button {font-size:16px; margin:3px; touch-action:none}
