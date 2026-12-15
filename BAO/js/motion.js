@@ -1,4 +1,4 @@
-﻿// Appeler les deux demandes directement depuis le même geste sur iOS.
+// Appeler les deux demandes directement depuis le même geste sur iOS.
 let session = 0;
 const listeners = [];
 export function stopMotion() {
@@ -6,7 +6,7 @@ export function stopMotion() {
   for (const [type, handler] of listeners) window.removeEventListener(type, handler);
   listeners.length = 0;
 }
-export function startMotion(report, data) {
+export function startMotion(report, data, orientation = true) {
   stopMotion();
   const current = session;
   async function enable(api, type) {
@@ -27,5 +27,5 @@ export function startMotion(report, data) {
     }
   }
   enable(window.DeviceMotionEvent, "devicemotion");
-  enable(window.DeviceOrientationEvent, "deviceorientation");
+  if (orientation) enable(window.DeviceOrientationEvent, "deviceorientation");
 }

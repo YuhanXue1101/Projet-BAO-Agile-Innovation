@@ -4,6 +4,7 @@ import { breathe } from "./breathing.js";
 
 const get = id => document.getElementById(id);
 const actions = get("actions");
+let stopInteraction;
 let state = "home";
 let voice = true;
 let timer, countdown, tapTimer, faceTimer, stopAnimation, firstTap = -Infinity;
@@ -22,11 +23,14 @@ function clearFace() {
 
 // Chaque transition libère les ressources de l’écran précédent.
 function screen(next, title, hint = "") {
+  stopInteraction?.();
+  stopInteraction = null;
   clearTimeout(timer);
   clearInterval(countdown);
   stopAnimation?.();
   stopAnimation = null;
   silence();
+  get("bao").classList.remove("swallow");
   state = next;
   document.body.classList.toggle("up", !["home", "sleep"].includes(next));
   document.body.classList.toggle("breath", next === "breath");
@@ -39,7 +43,7 @@ function screen(next, title, hint = "") {
   get("bao").disabled = next === "home";
   get("bao").setAttribute("aria-label", next === "sleep" ? "Réveiller BAO" : "Rendormir BAO");
   get("off").hidden = next === "home" || next === "sleep";
-  get("back").hidden = !["prepare", "breath", "done"].includes(next);
+  get("back").hidden = !["interact", "prepare", "breath", "done"].includes(next);
   get("title").textContent = title;
   get("hint").textContent = hint;
   actions.replaceChildren();
@@ -65,7 +69,7 @@ function activate() {
   sleep();
 }
 function sleep() {
-  screen("sleep", "Chut, BAO dort…", "Tape-moi deux fois pour me réveiller.");
+  sleepQuietly();
   say("Tape-moi deux fois pour me réveiller.");
 }
 // Un minuteur indépendant évite de décaler la respiration au premier appui.
@@ -104,12 +108,89 @@ function choose() {
 function select(emotion) {
   if (state !== "choose") return;
   document.body.dataset.emotion = emotion.id;
-  const title = emotion.preview ? emotion.label : "Super !";
-  screen("prepare", title, emotion.preview ? emotion.preview() : "Merci de partager ta joie !");
-  showFace(emotion.id);
-  if (!emotion.preview) say(title);
+  if (emotion.run) interact(emotion);
+  else prepare("Super !", "Merci de partager ta joie !", emotion.id);
+}
 
-  // L’invitation fait partie des cinq secondes qui suivent le choix.
+// Les autorisations sont demandées dans le clic sur l’émotion.
+// Éviter la synthèse vocale pendant l’écoute du micro.
+function interact(emotion) {
+  screen("interact", emotion.prompt, "En attente de l’autorisation…");
+  showFace(emotion.id);
+  const bar = document.createElement("progress");
+  bar.max = 1;
+  bar.value = 0;
+  bar.setAttribute("aria-label", "Progression du geste");
+  actions.append(bar);
+  let active = true, holding = false, frame, timeout, noData;
+  let stop = () => {};
+  const hint = text => { if (active && !holding) get("hint").textContent = text; };
+  function complete() {
+    if (active) prepare(emotion.success, "", null);
+  }
+  function progress(value) {
+    if (!active || holding) return;
+    clearTimeout(noData);
+    bar.value = value;
+    if (value >= 1) complete();
+  }
+  function fail(message) {
+    if (!active) return;
+    clearTimeout(noData);
+    clearTimeout(timeout);
+    stop();
+    hint(message);
+    retry.hidden = false;
+  }
+  // L’appui de secours reste disponible même sans autorisation de mouvement.
+  if (emotion.id === "peur") {
+    const hold = button("Ou appuie ici 2 secondes", () => {}, "hold");
+    function cancelHold() {
+      if (!holding) return;
+      holding = false;
+      cancelAnimationFrame(frame);
+      bar.value = 0;
+    }
+    hold.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0 || holding) return;
+      hold.setPointerCapture(event.pointerId);
+      holding = true;
+      const start = performance.now();
+      function tick() {
+        if (!active || !holding) return;
+        bar.value = (performance.now() - start) / 2000;
+        if (bar.value >= 1) complete();
+        else frame = requestAnimationFrame(tick);
+      }
+      tick();
+    };
+    hold.onpointerup = hold.onpointercancel = hold.onlostpointercapture = cancelHold;
+    hold.oncontextmenu = event => event.preventDefault();
+  }
+  const retry = button("Réessayer", () => interact(emotion), "secondary");
+  retry.hidden = true;
+  button("Passer à la respiration", () => prepare("Prenons une pause", "", null, false), "secondary");
+  stopInteraction = () => {
+    active = false;
+    clearTimeout(timeout);
+    clearTimeout(noData);
+    cancelAnimationFrame(frame);
+    stop();
+  };
+  noData = setTimeout(() => fail("Aucune mesure reçue. Vérifie les autorisations."), 12000);
+  timeout = setTimeout(() => fail("Faisons une pause. Tu peux réessayer."), 45000);
+  stop = emotion.run({hint, progress, fail});
+  if (emotion.id !== "colere") say(emotion.prompt);
+}
+function prepare(title, message, face, success = true) {
+  screen("prepare", title, message);
+  if (face) showFace(face);
+  if (success) say(title);
+  if (success && document.body.dataset.emotion === "colere") {
+    get("bao").classList.add("swallow");
+  }
+
+  // La respiration commence cinq secondes après la réussite ou le passage manuel.
   const deadline = performance.now() + 5000;
   timer = setTimeout(() => {
     get("title").textContent = "On respire ensemble ?";
@@ -139,3 +220,10 @@ get("voice").onclick = event => {
 get("back").onclick = choose;
 get("start").onclick = activate;
 window.addEventListener("pagehide", home);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && state === "interact") sleepQuietly();
+});
+function sleepQuietly() {
+  screen("sleep", "Chut, BAO dort…", "Tape-moi deux fois pour me réveiller.");
+}

@@ -14,7 +14,7 @@ Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nom
 
 Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Sélectionner **Joie**. La respiration commence automatiquement cinq secondes après le choix. Le bouton **Retour à l’accueil** ramène au choix des émotions. Deux tapes sur BAO le rendorment. Deux nouvelles tapes le réveillent sans repasser par l’activation. Inspirer pendant que le halo grandit et expirer quand il diminue. Après cinq cycles de 3 + 3 secondes, vérifier « Bravo ! » puis revenir à l’accueil. Vérifier aussi qu’un retour en cours d’exercice annule la minuterie.
 
-Le bouton de voix coupe ou réactive les prochaines phrases. Les trois autres émotions ouvrent un aperçu suivi de la respiration automatique. Le même parcours sert de mode ordinateur sans capteurs. Aucune autorisation de capteur n’est nécessaire à l’accueil.
+Le bouton de voix coupe ou réactive les prochaines phrases. Pour les autres émotions, la respiration commence cinq secondes après le geste ou le choix **Passer à la respiration**. Ce bouton permet aussi de tester sur ordinateur. Aucune autorisation de capteur n’est nécessaire à l’accueil.
 
 ## Organisation
 
@@ -45,9 +45,9 @@ BAO/
 | --- | --- | --- |
 | US-01 Réveil | Simulation tactile | Double clic ou double toucher, accueil vocal. Aucune tape physique détectée. |
 | US-02 Choix | Implémentée | Quatre boutons colorés |
-| US-03 Colère | Écran provisoire | Niveau du micro dans le diagnostic uniquement |
-| US-04 Peur | Écran provisoire | Appui de 2 s dans le diagnostic uniquement |
-| US-05 Tristesse | Écran provisoire | Mesures brutes dans le diagnostic uniquement |
+| US-03 Colère | À calibrer sur iPhone | Niveau sonore soutenu au micro |
+| US-04 Peur | À calibrer sur iPhone | Mouvement sur Z puis pause de 2 s ou appui de secours |
+| US-05 Tristesse | À calibrer sur iPhone | Alternance des accélérations sur X |
 | US-06 Joie | Implémentée | « Super ! » et invitation à respirer |
 | Respiration commune | Implémentée | Halo bleu pendant 30 s, félicitations et retour au choix des émotions par bouton |
 
@@ -82,8 +82,14 @@ git push origin main
 
 [Permissions de mouvement et geste utilisateur sur MDN](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent/requestPermission_static)
 
+## Essais des gestes sur iPhone SE
+
+Choisir une émotion et accepter la demande de Safari. Tenir le téléphone en portrait, écran vers soi. Un retour, une mise en veille, le passage en arrière-plan ou la fin du geste coupe les mesures. Après 45 secondes sans réussite, utiliser **Réessayer**. Aucun son n’est enregistré ou envoyé.
+
+- **Colère** — attendre la consigne après 0,7 s de mesure du bruit ambiant. Souffler doucement vers le bas du téléphone pendant environ une seconde. Une voix ou du vent peuvent aussi dépasser le seuil de 0,65 s. La mesure ne reconnaît pas la nature du son.
+- **Tristesse** — bercer le téléphone de gauche à droite. Quatre impulsions alternées espacées de 0,24 à 2,2 s sur l’axe X remplissent la barre. L’accélération ne donne pas une position exacte.
+- **Peur** — partir les bras légèrement écartés du corps, rapprocher le téléphone de la poitrine et rester calme deux secondes. L’axe Z doit montrer une accélération puis un freinage. Ce geste ne prouve ni le contact ni la pression. En secours, maintenir le bouton dédié deux secondes. Relâcher avant la fin annule l’appui.
+
 ## Sprint suivant
 
-Créer une branche par histoire, par exemple `git switch -c us-04-appui` depuis main à jour. Répartir le mouvement (US-01 et US-05), le micro (US-03) et le contact (US-04). Coordonner les changements communs dans app.js. Chaque scénario devra démarrer son capteur sur un geste explicite et le couper à la sortie. Prévoir un chemin tactile en cas de refus.
-
-Valider d’abord les mesures sur le véritable iPhone. Ensuite seulement, régler les seuils de double tape, de souffle et de bercement, vérifier les faux positifs et intégrer les interactions. Conserver un test manuel du retour à l’accueil pour chaque branche.
+Lancer les tests simulés depuis BAO avec Node.js et la commande `node tests/gestures.mjs`. Vérifier ensuite les seuils sur le véritable iPhone, notamment le sens de Z et les faux positifs. Pour US-01, le réveil reste tactile.

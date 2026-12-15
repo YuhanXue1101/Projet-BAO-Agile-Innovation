@@ -1,4 +1,4 @@
-﻿let context, stream, frame;
+let context, stream, frame;
 export function stopAudio() {
   cancelAnimationFrame(frame);
   stream?.getTracks().forEach(track => track.stop());
@@ -32,7 +32,7 @@ export async function startAudio(report, level) {
       let sum = 0;
       for (const value of samples) sum += value * value;
       level(Math.sqrt(sum / samples.length));
-      frame = requestAnimationFrame(measure);
+      if (context === local) frame = requestAnimationFrame(measure);
     }
     measure();
   } catch (error) {

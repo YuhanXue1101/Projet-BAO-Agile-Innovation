@@ -68,3 +68,19 @@ article {background:white; border-radius:20px; padding:16px; margin-bottom:16px}
 h2 {font-size:21px; margin:0 0 10px}
 output {display:block; white-space:pre-line; margin:10px 0; font-variant-numeric:tabular-nums}
 .diagnostic button {font-size:16px; margin:3px; touch-action:none}
+
+/* Les gestes et leur progression restent visibles sur un petit écran. */
+body[data-state="interact"] .land {height:clamp(115px,23svh,210px)}
+body[data-state="interact"] #actions {gap:6px}
+body[data-state="interact"] #hint {margin-bottom:10px}
+#actions progress {width:85%; height:18px; margin:0 auto 6px; accent-color:#216755}
+.secondary,.hold {font-size:16px; min-height:44px; padding:8px 12px}
+.secondary {color:#204940; background:#ffffffb8}
+.hold {touch-action:none}
+.swallow svg {animation:swallow 1.15s ease-in-out}
+@keyframes swallow {
+  30% {transform:scale(1.12,1.04)}
+  60% {transform:translateY(6%) scale(1.12,.84)}
+  80% {transform:scale(.94,1.05)}
+}
+@media (prefers-reduced-motion:reduce) {.swallow svg {animation:none}}
