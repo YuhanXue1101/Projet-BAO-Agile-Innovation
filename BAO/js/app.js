@@ -1,4 +1,4 @@
-﻿import { speak, silence } from "./voice.js";
+import { speak, silence } from "./voice.js";
 import { emotions } from "./emotions.js";
 import { breathe } from "./breathing.js";
 
@@ -6,19 +6,24 @@ const get = id => document.getElementById(id);
 const actions = get("actions");
 let state = "home";
 let voice = true;
-let timer, stopAnimation, firstTap;
+let timer, countdown, tapTimer, stopAnimation, firstTap = -Infinity;
 
 // Chaque transition libère les ressources de l’écran précédent.
 function screen(next, title, hint = "") {
   clearTimeout(timer);
+  clearInterval(countdown);
   stopAnimation?.();
   stopAnimation = null;
   silence();
   state = next;
   document.body.classList.toggle("up", !["home", "sleep"].includes(next));
   document.body.classList.toggle("breath", next === "breath");
-  get("bao").disabled = next !== "sleep";
-  get("home").hidden = next === "home";
+  document.body.dataset.state = next;
+  if (next === "home" || next === "choose") delete document.body.dataset.emotion;
+  get("bao").disabled = next === "home";
+  get("bao").setAttribute("aria-label", next === "sleep" ? "Réveiller BAO" : "Éteindre BAO");
+  get("off").hidden = next === "home" || next === "sleep";
+  if (next === "home" || next === "sleep") resetTap();
   get("title").textContent = title;
   get("hint").textContent = hint;
   actions.replaceChildren();
@@ -30,6 +35,7 @@ function button(label, click, style = "") {
   element.className = style;
   element.onclick = click;
   actions.append(element);
+  return element;
 }
 function say(text) {
   if (voice) speak(text);
@@ -40,50 +46,69 @@ function home() {
 }
 function activate() {
   // TODO US-01 : demander ici le mouvement lors du clic quand il sera utilisé.
-  screen("sleep", "Chut, BAO dort…", "Touche deux fois BAO pour le réveiller.");
+  screen("sleep", "Chut, BAO dort…", "Tape-moi deux fois pour me réveiller.");
+  say("Tape-moi deux fois pour me réveiller.");
+}
+// Un minuteur indépendant évite de décaler la respiration au premier appui.
+function resetTap() {
+  clearTimeout(tapTimer);
   firstTap = -Infinity;
-  say("Touche-moi deux fois pour me réveiller.");
 }
 get("bao").onclick = () => {
-  if (state !== "sleep") return;
+  if (state === "home") return;
   const now = performance.now();
   if (now - firstTap > 900) {
     firstTap = now;
-    get("hint").textContent = "Encore une fois !";
-    timer = setTimeout(() => get("hint").textContent = "Touche deux fois BAO pour le réveiller.", 900);
+    if (state === "sleep") {
+      get("hint").textContent = "Encore une fois !";
+      tapTimer = setTimeout(() => {
+        get("hint").textContent = "Tape-moi deux fois pour me réveiller.";
+      }, 900);
+    }
     return;
   }
-  choose();
+  resetTap();
+  if (state === "sleep") choose();
+  else home();
 };
 function choose() {
   const greeting = "Bonjour, quelle est ton émotion ?";
   screen("choose", greeting);
   say(greeting);
   for (const emotion of emotions) {
-    button(emotion.icon + " " + emotion.label, () => select(emotion), emotion.id);
+    const option = button(emotion.label, () => select(emotion), emotion.id);
+    const icon = document.createElement("span");
+    icon.textContent = emotion.icon;
+    icon.setAttribute("aria-hidden", "true");
+    option.prepend(icon);
   }
 }
 function select(emotion) {
   if (state !== "choose") return;
-  if (emotion.preview) {
-    screen("preview", emotion.label + " · Prototype", emotion.preview());
-    button("Respirer ensemble", invite);
-    button("Changer d’émotion", choose);
-    return;
-  }
-  screen("joy", "Super !", "Merci de partager ta joie !");
-  say("Super !");
-  timer = setTimeout(invite, 1800);
+  document.body.dataset.emotion = emotion.id;
+  const title = emotion.preview ? emotion.label : "Super !";
+  screen("prepare", title, emotion.preview ? emotion.preview() : "Merci de partager ta joie !");
+  if (!emotion.preview) say(title);
+
+  // L’invitation fait partie des cinq secondes qui suivent le choix.
+  const deadline = performance.now() + 5000;
+  timer = setTimeout(() => {
+    get("title").textContent = "On respire ensemble ?";
+    say("On respire ensemble ?");
+    function tick() {
+      const remaining = Math.ceil((deadline - performance.now()) / 1000);
+      if (remaining > 0) get("hint").textContent = "On commence dans " + remaining + "…";
+    }
+    tick();
+    countdown = setInterval(tick, 200);
+    timer = setTimeout(startBreathing, Math.max(0, deadline - performance.now()));
+  }, 2000);
 }
-function invite() {
-  screen("invite", "On respire ensemble ?", "Suis la lumière bleue pendant 30 secondes.");
-  say("On respire ensemble ?");
-  button("C’est parti !", () => {
-    screen("breath", "");
-    stopAnimation = breathe(get("light"), get("title"), get("hint"), () => {
-      screen("done", "Bravo !", "Tu as fait cinq respirations.");
-      say("Bravo !");
-    });
+function startBreathing() {
+  screen("breath", "");
+  stopAnimation = breathe(get("light"), get("title"), get("hint"), () => {
+    screen("done", "Bravo !", "Tu as fait cinq respirations.");
+    say("Bravo !");
   });
 }
 get("voice").onclick = event => {
@@ -93,5 +118,4 @@ get("voice").onclick = event => {
   event.currentTarget.setAttribute("aria-pressed", String(voice));
 };
 get("start").onclick = activate;
-get("home").onclick = home;
 window.addEventListener("pagehide", home);

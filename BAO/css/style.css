@@ -1,4 +1,4 @@
-﻿* {box-sizing:border-box}
+* {box-sizing:border-box}
 body {margin:0; color:#204940; background:#fffaf0; font:17px/1.45 "Trebuchet MS",system-ui,sans-serif; text-align:center; min-height:100vh; display:flex; flex-direction:column}
 header,main,footer {width:min(100%,480px); margin:auto; padding:12px 20px}
 header {display:flex; align-items:center; justify-content:space-between; margin-top:0}
@@ -6,9 +6,21 @@ strong {font:bold 40px/1 system-ui; letter-spacing:-3px}
 strong span {color:#eb8454}
 button {border:0; background:#216755; color:white; border-radius:22px; min-height:54px; padding:10px 18px; font: bold 18px system-ui; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
 button:active:enabled {transform:scale(.97)}
-#voice,#home {background:#e5efdf; color:#275548; font-size:15px; min-height:44px}
-#home {background:transparent; margin-top:8px}
-.land {position:relative; display:grid; place-items:center; height:clamp(170px,36vh,340px); background:radial-gradient(ellipse closest-side,#e3f3d9 60%,transparent 100%)}
+#voice {background:#e5efdf; color:#275548; font-size:15px; min-height:44px}
+#off {font-size:15px; margin:14px 0 0}
+.up footer, body[data-state="sleep"] footer {display:none}
+body {min-height:100svh; transition:background-color .45s}
+body[data-emotion="colere"] {background-color:#ffded9; --halo:#ffaaa1}
+body[data-emotion="peur"] {background-color:#fff2bb; --halo:#ffdb65}
+body[data-emotion="tristesse"] {background-color:#dbeeff; --halo:#9acdfb}
+body[data-emotion="joie"] {background-color:#dcf7de; --halo:#9be0aa}
+body[data-state="choose"] .land {height:clamp(110px,22svh,210px)}
+#actions.grid {max-width:420px}
+.grid span {display:block; font-size:clamp(34px,6svh,50px); line-height:1.2}
+#hint:empty {display:none}
+body[data-state="choose"] h1 {margin:10px auto 16px}
+#bao svg {pointer-events:none}
+.land {position:relative; display:grid; place-items:center; height:clamp(170px,36vh,340px); background:radial-gradient(ellipse closest-side,var(--halo,#e3f3d9) 60%,transparent 100%)}
 .land:before,.land:after {content:"✦"; position:absolute; color:#efac40; font-size:34px; left:9%; top:26%}
 .land:after {left:auto; right:8%; top:60%; font-size:25px}
 #bao {position:absolute; height:100%; padding:0; background:none; cursor:default; width:80%}
@@ -23,7 +35,7 @@ h1 {font-size:clamp(24px,6vw,32px); line-height:1.15; margin:16px 0 8px; letter-
 p {margin:0 0 20px}
 #actions {display:grid; gap:12px; max-width:360px; margin:auto}
 #actions.grid {grid-template-columns:1fr 1fr}
-.grid button {color:#392f28; padding:12px 4px; min-height:64px}
+.grid button {color:#392f28; padding:8px 4px; font-size:21px; min-height:96px; min-height:clamp(96px,16svh,136px)}
 .colere {background:#ff9288}
 .peur {background:#ffde76}
 .tristesse {background:#9cd4fc}

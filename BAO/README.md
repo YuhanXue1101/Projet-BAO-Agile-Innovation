@@ -1,4 +1,4 @@
-﻿# BAO — Bulbe à Optimisme
+# BAO — Bulbe à Optimisme
 
 Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nommer une émotion puis propose cinq respirations guidées. Ce prototype utilise HTML5, SVG, CSS3 et des modules JavaScript natifs. Il fonctionne sans compilation, bibliothèque externe, serveur applicatif ni base de données.
 
@@ -12,9 +12,9 @@ Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nom
 
 ## Essai à la souris ou au doigt
 
-Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Sélectionner **Joie**. Après « Super ! », attendre l’invitation puis choisir **C’est parti !**. Inspirer pendant que le halo grandit et expirer quand il diminue. Après cinq cycles de 3 + 3 secondes, vérifier « Bravo ! » puis revenir à l’accueil. Vérifier aussi qu’un retour en cours d’exercice annule la minuterie.
+Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Sélectionner **Joie**. La respiration commence automatiquement cinq secondes après le choix. Taper deux fois sur BAO pour l’éteindre à tout moment après son réveil. Inspirer pendant que le halo grandit et expirer quand il diminue. Après cinq cycles de 3 + 3 secondes, vérifier « Bravo ! » puis revenir à l’accueil. Vérifier aussi qu’un retour en cours d’exercice annule la minuterie.
 
-Le bouton de voix coupe ou réactive les prochaines phrases. Les trois autres émotions ouvrent un aperçu avec accès manuel à la respiration. Le même parcours sert de mode ordinateur sans capteurs. Aucune autorisation de capteur n’est nécessaire à l’accueil.
+Le bouton de voix coupe ou réactive les prochaines phrases. Les trois autres émotions ouvrent un aperçu suivi de la respiration automatique. Le même parcours sert de mode ordinateur sans capteurs. Aucune autorisation de capteur n’est nécessaire à l’accueil.
 
 ## Organisation
 
@@ -49,7 +49,7 @@ BAO/
 | US-04 Peur | Écran provisoire | Appui de 2 s dans le diagnostic uniquement |
 | US-05 Tristesse | Écran provisoire | Mesures brutes dans le diagnostic uniquement |
 | US-06 Joie | Implémentée | « Super ! » et invitation à respirer |
-| Respiration commune | Implémentée | Halo bleu pendant 30 s, félicitations et retour manuel |
+| Respiration commune | Implémentée | Halo bleu pendant 30 s, félicitations et retour par double appui |
 
 ## Déploiement GitHub Pages après accord de l’équipe
 
@@ -74,7 +74,7 @@ git push origin main
 ## Vérification sur iPhone SE et Safari
 
 1. Ouvrir le lien HTTPS complet dans Safari. Le serveur local Windows ne suffit pas nécessairement. Sur l’iPhone, localhost désigne le téléphone et une adresse réseau en HTTP peut bloquer les capteurs.
-2. Vérifier le parcours Joie en portrait, volume audible, Safari au premier plan. La voix française et la lecture automatique dépendent de la configuration du téléphone. Le texte reste visible.
+2. Vérifier le parcours Joie en portrait, volume audible, Safari au premier plan. BAO privilégie une voix enfantine française si disponible, sinon une voix française légèrement plus aiguë. La voix et la lecture automatique dépendent de la configuration du téléphone. Le texte reste visible.
 3. Depuis l’accueil, ouvrir **Diagnostic des capteurs**. Toucher **Autoriser et tester**, accepter les demandes puis incliner doucement le téléphone. Vérifier X, Y, Z et la norme en m/s², les vitesses de rotation en °/s et les angles en degrés. Si la gravité est incluse, la norme au repos est voisine de 9,81 m/s².
 4. Arrêter le mouvement. Toucher **Tester le micro**, accepter et parler doucement. Le pourcentage RMS indique une amplitude relative, pas des décibels ni une détection du souffle. Arrêter le micro. Aucun enregistrement audio, stockage ou envoi par le prototype. Les mesures s’arrêtent quand la page est masquée.
 5. Tester la phrase française puis relâcher le bouton d’appui avant et après deux secondes. L’écran mesure la durée du contact et ne mesure aucune force.
