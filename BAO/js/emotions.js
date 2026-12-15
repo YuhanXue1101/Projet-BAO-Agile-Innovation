@@ -39,20 +39,41 @@ function anger({ hint, progress, fail }) {
   return stopAudio;
 }
 
-// US-05 : en portrait, compter quatre impulsions latérales alternées.
-// Ignorer les petites vibrations et les changements de sens trop rapides.
+// US-05 : mesurer chaque demi-oscillation entière. Une inversion rapide
+// invalide la série au lieu d’être ignorée et de masquer une secousse.
 export function rockingDetector() {
-  let direction = 0, last = 0, count = 0;
-  return (x, now, threshold = .65) => {
-    if (now - last > 2200) {
-      direction = 0;
-      count = 0;
+  let last, direction = 0, start, count = 0, impulse = 0, sustained = 0;
+  let blockedUntil = 0;
+  function reset() {
+    count = direction = impulse = sustained = 0;
+  }
+  return (x, now, threshold = .85) => {
+    const dt = now - last;
+    last = now;
+    if (dt > 200 || now - start > 2100) reset();
+    // Laisser le téléphone se stabiliser après un à-coup violent.
+    if (Math.abs(x) > 5 * threshold) {
+      reset();
+      blockedUntil = now + 600;
     }
-    if (Math.abs(x) >= threshold && Math.sign(x) !== direction &&
-        (!direction || now - last >= 240)) {
-      direction = Math.sign(x);
-      last = now;
-      count++;
+    if (now < blockedUntil) return 0;
+
+    // Un seuil bas autour de zéro filtre les petites vibrations.
+    const sign = Math.sign(x);
+    if (Math.abs(x) >= .35 * threshold && sign !== direction) {
+      if (direction) {
+        const duration = now - start;
+        // L’intégrale de l’accélération favorise les gestes amples et réguliers.
+        const valid = duration >= 650 && duration <= 2100 &&
+          sustained >= 220 && impulse >= .48 * threshold;
+        count = valid ? count + 1 : 0;
+      }
+      direction = sign;
+      start = now;
+      impulse = sustained = 0;
+    } else if (direction && sign === direction) {
+      impulse += Math.abs(x) * dt / 1000;
+      if (Math.abs(x) >= threshold) sustained += dt;
     }
     return Math.min(1, count / 4);
   };
@@ -69,7 +90,7 @@ function sadness({ hint, progress, fail }) {
     const linear = event.acceleration?.x;
     const raw = event.accelerationIncludingGravity?.x;
     if (!Number.isFinite(linear) && !Number.isFinite(raw)) return;
-    if (!ready) hint("Tiens le téléphone droit et balance-le doucement de gauche à droite.");
+    if (!ready) hint("De gauche à droite, fais de grands gestes doux. Une seconde de chaque côté.");
     ready = true;
     const now = performance.now();
     if (Number.isFinite(linear)) progress(detect(linear, now));

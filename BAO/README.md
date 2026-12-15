@@ -87,7 +87,7 @@ git push origin main
 Choisir une émotion et accepter la demande de Safari. Tenir le téléphone en portrait, écran vers soi. Un retour, une mise en veille, le passage en arrière-plan ou la fin du geste coupe les mesures. Après 45 secondes sans réussite, utiliser **Réessayer**. Aucun son n’est enregistré ou envoyé.
 
 - **Colère** — attendre la consigne après 0,7 s de mesure du bruit ambiant. Souffler doucement vers le bas du téléphone pendant environ une seconde. Une voix ou du vent peuvent aussi dépasser le seuil de 0,65 s. La mesure ne reconnaît pas la nature du son.
-- **Tristesse** — bercer le téléphone de gauche à droite. Quatre impulsions alternées espacées de 0,24 à 2,2 s sur l’axe X remplissent la barre. L’accélération ne donne pas une position exacte.
+- **Tristesse** — bercer le téléphone de gauche à droite. Viser une seconde par côté. La barre avance après chaque demi-oscillation suffisamment marquée (quatre au total, de 0,65 à 2,1 s chacune). Les inversions rapides et les à-coups forts remettent la progression à zéro. L’accélération ne donne pas une position exacte.
 - **Peur** — partir les bras légèrement écartés du corps, rapprocher le téléphone de la poitrine et rester calme deux secondes. L’axe Z doit montrer une accélération puis un freinage. Ce geste ne prouve ni le contact ni la pression. En secours, maintenir le bouton dédié deux secondes. Relâcher avant la fin annule l’appui.
 
 ## Sprint suivant

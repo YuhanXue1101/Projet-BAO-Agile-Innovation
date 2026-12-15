@@ -1,4 +1,4 @@
-﻿// Tests hors navigateur, uniquement avec des valeurs simulées.
+// Tests hors navigateur, uniquement avec des valeurs simulées.
 import assert from "node:assert/strict";
 import { breathDetector, rockingDetector, hugDetector } from "../js/emotions.js";
 
@@ -9,13 +9,31 @@ assert.equal(blow(.002, 740), 0);
 for (let t = 760; t <= 1440; t += 20) blow(.08, t);
 assert.equal(blow(.08, 1460), 1);
 
+// Simuler un accéléromètre à plusieurs fréquences, y compris les secousses
+// dont seule une inversion sur deux était autrefois comptée.
+function simulate(halfPeriod, amplitude, step = 20) {
+  const detect = rockingDetector();
+  let peak = 0;
+  for (let t = 0; t <= 9000; t += step) {
+    const x = amplitude * Math.sin(Math.PI * t / halfPeriod);
+    peak = Math.max(peak, detect(x, t));
+  }
+  return peak;
+}
+for (const step of [16, 33, 50, 100]) {
+  for (const fast of [100, 180, 300, 450, 550]) {
+    assert.equal(simulate(fast, 3, step), 0);
+  }
+  assert.equal(simulate(1000, .6, step), 0);
+  assert.equal(simulate(900, 1.4, step), 1);
+  assert.equal(simulate(1250, 1.2, step), 1);
+  assert.equal(simulate(1000, 7, step), 0);
+}
 const rock = rockingDetector();
-assert.equal(rock(.05, 0), 0);
-assert.equal(rock(1, 300), .25);
-assert.equal(rock(1, 600), .25);
-assert.equal(rock(-1, 900), .5);
-assert.equal(rock(.1, 3500), 0);
-[1,-1,1,-1].forEach((x,i) => assert.equal(rock(x,4000+i*450), (i+1)/4));
+for (let t = 0; t < 2000; t += 20) rock(t < 1000 ? 1 : -1, t);
+assert.equal(rock(1, 2000), .5);
+assert.equal(rock(-1, 2100), 0);
+assert.equal(rock(0, 5000), 0);
 
 const hug = hugDetector();
 for (let t = 0; t < 3000; t += 50) assert.equal(hug(0,0,t), 0);
