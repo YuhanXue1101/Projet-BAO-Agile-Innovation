@@ -1,0 +1,56 @@
+// Script classique (pas de module) : BAO s’ouvre aussi par double-clic sur index.html.
+// Phrases enregistrées de BAO (assets/sounds/voix/). Fichier généré : texte exact → nom du fichier.
+// Voix : Siwis (synthèse Piper, jeu de données SIWIS, licence CC BY 4.0), légèrement plus aiguë.
+// Une phrase absente de cette liste est dite par la voix du téléphone.
+(() => {
+  const VOIX = {
+    "Tape-moi deux fois pour me réveiller.": "v01",
+    "Bonjour, quelle est ton émotion ?": "v02",
+    "Souffle sur moi, comme tu te sens.": "v03",
+    "Merci d’être là !": "v04",
+    "Super !": "v05",
+    "Bravo !": "v06",
+    "Mode poche activé. Je te guide avec ma voix et des sons.": "v07",
+    "Mode poche désactivé.": "v08",
+    "Bonjour, je suis BAO !": "v09",
+    "Souffle ta colère": "v10",
+    "J’ai avalé ta colère !": "v11",
+    "Fais-moi un câlin": "v12",
+    "Merci pour ton câlin !": "v13",
+    "Berce-moi": "v14",
+    "Merci de m’avoir bercé !": "v15",
+    "Le volcan. Inspire fort par le nez en levant les bras : la lave monte. Puis souffle d’un coup par la bouche en baissant les bras : le volcan explose et la colère s’en va !": "v16",
+    "On fait le volcan. Écoute bien mon souffle. Quand tu m’entends inspirer, lève les bras et inspire fort par le nez. Quand tu m’entends souffler, baisse les bras et souffle d’un coup par la bouche : boum ! Puis on se repose un peu. On le fait cinq fois.": "v17",
+    "Bravo ! Ton volcan a explosé 5 fois. La colère est sortie !": "v18",
+    "Inspire fort": "v19",
+    "Lève les bras et inspire fort": "v20",
+    "Lève les bras": "v21",
+    "Boum !": "v22",
+    "Calme": "v23",
+    "La main. Ouvre ta main. Avec l’index de l’autre main, monte le long d’un doigt en inspirant, puis redescends doucement en soufflant.": "v24",
+    "On fait la main. Pose une main ouverte sur ta jambe. Avec l’index de l’autre main, tu vas toucher chaque doigt. Quand tu m’entends inspirer, glisse vers le bout du doigt et inspire avec moi. Quand tu m’entends souffler, redescends doucement et souffle. On commence par le pouce, et à chaque nouvelle inspiration, tu passes au doigt suivant.": "v25",
+    "Bravo ! Tu as fait le tour des 5 doigts. Tu es plus calme.": "v26",
+    "Inspire": "v27",
+    "Le pouce. Monte et inspire": "v28",
+    "L’index. Monte et inspire": "v29",
+    "Le majeur. Monte et inspire": "v30",
+    "L’annulaire. Monte et inspire": "v31",
+    "Le petit doigt. Monte et inspire": "v32",
+    "Expire": "v33",
+    "Redescends, souffle": "v34",
+    "La tablette de chocolat. Suis un côté du carré de chocolat en inspirant pendant 4 secondes, puis le côté suivant en soufflant aussi lentement.": "v35",
+    "On fait la tablette de chocolat. Imagine un carré de chocolat. Avec ton doigt, dessine un côté du carré sur ta jambe pendant que tu inspires, et le côté suivant pendant que tu souffles. Écoute mon souffle : quand j’inspire, tu inspires sur un côté ; quand je souffle, tu souffles sur le côté suivant. Les petits tics comptent les secondes : un, deux, trois, quatre.": "v36",
+    "Bravo ! Tu as fait le tour du carré deux fois. Ton cœur est plus doux.": "v37",
+    "Premier côté, inspire doucement": "v38",
+    "Inspire doucement": "v39",
+    "Expire lentement": "v40",
+    "Le grand huit. Ta joie déborde ? Dessine un grand 8 couché avec ton doigt : inspire sur la boucle de gauche, expire sur la boucle de droite.": "v41",
+    "On fait le grand huit. Avec ton doigt, dessine un grand 8 couché dans l’air ou sur ta jambe. Quand tu m’entends inspirer, fais la boucle de gauche et inspire. Quand tu m’entends souffler, fais la boucle de droite et souffle. On en fait cinq.": "v42",
+    "Bravo ! Tu as dessiné 5 grands huit. Ta joie est toute calme.": "v43",
+    "Boucle de gauche, inspire": "v44",
+    "Gauche, inspire": "v45",
+    "Boucle de droite, souffle": "v46",
+    "Droite, souffle": "v47"
+  };
+  Object.assign(window.BAO ??= {}, {VOIX});
+})();

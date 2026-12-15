@@ -1,6 +1,6 @@
 # BAO — Bulbe à Optimisme
 
-Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nommer une émotion puis propose cinq respirations guidées. Ce prototype utilise HTML5, SVG, CSS3 et des modules JavaScript natifs. Il fonctionne sans compilation, bibliothèque externe, serveur applicatif ni base de données.
+Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nommer une émotion puis propose cinq respirations guidées. Ce prototype utilise HTML5, SVG, CSS3 et des scripts JavaScript natifs. Il fonctionne sans compilation, bibliothèque externe, serveur applicatif ni base de données.
 
 ## Première utilisation sur Windows
 
@@ -8,13 +8,43 @@ Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nom
 2. Ouvrir les extensions avec Ctrl+Maj+X. Chercher **Live Server** de Ritwick Dey et installer cette extension si nécessaire.
 3. Faire un clic droit sur index.html, puis choisir **Open with Live Server**. Garder VS Code ouvert. Utiliser l’adresse affichée dans le navigateur.
 4. Autre possibilité avec Python installé, ouvrir le terminal PowerShell dans BAO et exécuter `python -m http.server 8173 --bind 127.0.0.1`. Ouvrir http://127.0.0.1:8173/ puis arrêter le serveur avec Ctrl+C après le test.
-5. Éviter le double-clic sur le fichier HTML. Les navigateurs peuvent bloquer les modules en mode fichier local.
+5. Le plus simple : double-cliquer sur index.html. Les scripts sont classiques (pas de modules) et chargés dans l’ordre par index.html, donc la page marche aussi sans serveur. Les capteurs de l’iPhone demandent toujours le lien HTTPS de GitHub Pages.
 
 ## Essai à la souris ou au doigt
 
-Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Sélectionner **Joie**. La respiration commence automatiquement cinq secondes après le choix. Le bouton **Retour à l’accueil** ramène au choix des émotions. Deux tapes sur BAO le rendorment. Deux nouvelles tapes le réveillent sans repasser par l’activation. Inspirer pendant que le halo grandit et expirer quand il diminue. Après cinq cycles de 3 + 3 secondes, vérifier « Bravo ! » puis revenir à l’accueil. Vérifier aussi qu’un retour en cours d’exercice annule la minuterie.
+Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Sélectionner une émotion. Pour la colère, la peur et la tristesse, l’enfant calme d’abord BAO par un geste (voir « Essais des gestes »). Ensuite BAO présente l’exercice de respiration de l’émotion, puis le lance après 3, 2, 1 ou tout de suite avec **C’est parti !**. Le bouton **Retour à l’accueil** ramène au choix des émotions. Deux tapes sur BAO le rendorment. Deux nouvelles tapes le réveillent sans repasser par l’activation. Inspirer pendant que le halo grandit et expirer quand il diminue, en suivant le dessin sous BAO. À la fin, vérifier « Bravo ! » puis **Encore une fois** ou **Retour à l’accueil**. Vérifier aussi qu’un retour en cours d’exercice annule la minuterie.
 
 Le bouton de voix coupe ou réactive les prochaines phrases. Pour les autres émotions, la respiration commence cinq secondes après le geste ou le choix **Passer à la respiration**. Ce bouton permet aussi de tester sur ordinateur. Aucune autorisation de capteur n’est nécessaire à l’accueil.
+
+## Parcours
+
+1. **Réveil** : Activer BAO, puis deux tapes sur BAO.
+2. **Détection par le souffle** : « Souffle sur moi ». BAO écoute le souffle, reconnaît l’émotion et passe directement à l’étape 3. **Je choisis moi-même** (quatre boutons) reste visible pendant l’écoute. Sans micro ou sans souffle entendu : **Réessayer** ou les quatre boutons. Le double toucher du réveil demande aussi l’autorisation des capteurs de mouvement, car Safari l’exige pendant un toucher.
+3. **Calmer BAO** (gestes détectés par les capteurs, appui de 2 s en secours, ou « Passer à la respiration ») : colère → souffler, peur → câlin, tristesse → bercer. La joie passe directement à l’étape 4.
+4. **Respiration de l’émotion** :
+
+| Émotion | Exercice | Déroulé | Durée |
+| --- | --- | --- | --- |
+| Colère | 🌋 Le volcan | La lave monte (inspirer fort en levant les bras), le volcan explose (souffler d’un coup), pause | 5 × (4,5 + 1,5 + 1,5 s) |
+| Peur | ✋ La main | Monter le long d’un doigt en inspirant, redescendre en expirant, du pouce au petit doigt | 5 × (3,5 + 3,5 s) |
+| Tristesse | 🍫 La tablette de chocolat | Un côté du carré en inspirant 4 s, le suivant en expirant 4 s | 4 × (4 + 4 s) |
+| Joie | ♾️ Le grand huit | Boucle gauche d’un 8 couché en inspirant, boucle droite en expirant | 5 × (3 + 3 s) |
+
+5. **Bravo** : Encore une fois ou Retour à l’accueil.
+
+## Mode poche
+
+Le bouton **🎒 Mode poche** active une version utilisable sans regarder l’écran (choix mémorisé sur l’appareil) : couleurs vives, voix rallumée, présentation lue pour l’oreille, consigne courte à chaque phase, bruit doux d’inspiration puis de souffle, tics pour compter les secondes du chocolat, vibrations sur Android. L’écran reste allumé pendant tout le parcours si le navigateur le permet.
+
+## Voix de BAO
+
+BAO parle avec des **phrases enregistrées** (assets/sounds/voix/, 47 fichiers mp3, environ 1 Mo), jouées par le même moteur audio que le souffle. Sur téléphone, la voix de synthèse du système coupait les sons de la page : avec les phrases enregistrées, la voix et le souffle se superposent, et le souffle baisse automatiquement (30 %) pendant que BAO parle. La voix est aussi la même sur tous les appareils.
+
+- Avec serveur (Live Server, GitHub Pages) : les phrases sont préchargées au premier toucher.
+- Ouverture par double-clic : lecteur audio classique.
+- Phrase absente ou fichier introuvable : voix de synthèse du téléphone (féminine si possible).
+
+js/voix-liste.js associe chaque texte exact à son fichier. **Si une phrase change dans le code, il faut régénérer son fichier**, sinon c’est la voix du téléphone qui la dit. Voix : Siwis, synthèse neuronale Piper (piper-tts), légèrement plus aiguë (×1,12), d’après le jeu de données SIWIS (University of Edinburgh), licence CC BY 4.0.
 
 ## Organisation
 
@@ -27,15 +57,20 @@ BAO/
 ├── js/
 │   ├── app.js              états et transitions
 │   ├── emotions.js         choix et scénarios
-│   ├── breathing.js        lumière et minuterie
+│   ├── detection.js        émotion proposée d’après le souffle
+│   ├── breathing.js        moteur commun des exercices
+│   ├── exercises.js        exercices de respiration et leurs dessins
+│   ├── sound.js            sons et vibrations du mode poche
 │   ├── motion.js           mouvement et orientation
 │   ├── audio.js            amplitude du microphone
-│   └── voice.js            synthèse vocale
+│   ├── voice.js            voix (phrases enregistrées, sinon synthèse)
+│   └── voix-liste.js       texte → fichier des phrases enregistrées
 ├── assets/
 │   ├── images/             réservé aux illustrations
-│   └── sounds/             réservé aux sons
+│   └── sounds/voix/        phrases enregistrées de BAO (mp3)
 ├── tests/sensors.html      diagnostic indépendant
 ├── README.md
+├── AMELIORATIONS.md       pistes pour plus tard (brouillon)
 └── .gitignore
 ```
 
@@ -49,7 +84,8 @@ BAO/
 | US-04 Peur | À calibrer sur iPhone | Mouvement sur Z puis pause de 2 s ou appui de secours |
 | US-05 Tristesse | À calibrer sur iPhone | Alternance des accélérations sur X |
 | US-06 Joie | Implémentée | « Super ! » et invitation à respirer |
-| Respiration commune | Implémentée | Halo bleu pendant 30 s, félicitations et retour au choix des émotions par bouton |
+| Respiration par émotion | Implémentée | Volcan, main, tablette de chocolat, grand huit ; halo et dessin, félicitations, recommencer ou retour |
+| Mode poche | Implémenté | Couleurs vives, voix, souffle doux, vibrations, écran maintenu allumé |
 
 ## Déploiement GitHub Pages après accord de l’équipe
 
@@ -92,6 +128,19 @@ Choisir une émotion et accepter la demande de Safari. Tenir le téléphone en p
 
 **Secours pour la colère, la tristesse et la peur** — maintenir « Ou appuie ici 2 secondes » jusqu’au remplissage de la barre, même si le capteur est refusé. Relâcher avant la fin annule l’appui. BAO remercie l’enfant puis lance la respiration après cinq secondes.
 
+## Détection de l’émotion par le souffle (à calibrer)
+
+Le micro ne donne qu’un niveau sonore, pas la nature du son. js/detection.js mesure d’abord 0,7 s de bruit ambiant, puis le souffle : durée, nombre d’à-coups, force (niveau moyen divisé par le seuil) et tremblement (variation d’une mesure à l’autre). Règles actuelles, dans cet ordre :
+
+| Émotion proposée | Souffle |
+| --- | --- |
+| Colère | fort (≥ 3,5 × le seuil) et saccadé (≥ 2 à-coups) ou court (< 1,5 s) |
+| Peur | qui tremble (tremblement ≥ 0,15) |
+| Tristesse | long (≥ 2 s) et faible (< 2,5 × le seuil) |
+| Joie | tous les autres cas : léger et régulier (pas de geste, respiration directe) |
+
+Ces seuils sont des valeurs de départ, validées seulement sur des souffles simulés (`node tests/detection.mjs`). Les régler avec **Diagnostic des capteurs → Souffle → émotion** sur le vrai iPhone : souffler plusieurs fois chaque type de souffle, noter les mesures, puis ajuster SEUILS dans js/detection.js. La mesure se trompera parfois : le choix manuel reste possible pendant l’écoute.
+
 ## Sprint suivant
 
-Lancer les tests simulés depuis BAO avec Node.js et la commande `node tests/gestures.mjs`. Vérifier ensuite les seuils sur le véritable iPhone, notamment le sens de Z et les faux positifs. Pour US-01, le réveil reste tactile.
+Lancer les tests simulés depuis BAO avec Node.js et la commande `node tests/gestures.mjs` et `node tests/detection.mjs`. Vérifier ensuite les seuils sur le véritable iPhone, notamment le sens de Z et les faux positifs. Pour US-01, le réveil reste tactile.

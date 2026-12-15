@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="fr">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BAO · Bulbe à Optimisme</title>
-<link rel="stylesheet" href="css/style.css">
-<header><strong>bao<span>.</span></strong><button id="voice" aria-pressed="true">Voix activée</button></header>
+<link rel="stylesheet" href="css/style.css?v=15">
+</head>
+<body>
+<header><strong>bao<span>.</span></strong><div class="toggles"><button id="pocket" aria-pressed="false" title="Couleurs vives et guidage par la voix et les sons, sans regarder l’écran">🎒 Mode poche</button><button id="voice" aria-pressed="true">Voix activée</button></div></header>
 <main>
 <div class="land">
 <div id="light"></div>
@@ -40,10 +43,21 @@
 <g class="sleep" fill="#43796d" font-size="24" font-weight="bold"><text x="225" y="94">z</text><text x="247" y="68" font-size="32">Z</text></g>
 </svg></button></div>
 <section aria-live="polite"><h1 id="title">Bonjour, je suis BAO</h1><p id="hint">Ton petit bulbe à optimisme</p></section>
+<svg id="stage" viewBox="0 0 200 200" aria-hidden="true"></svg>
 <div id="actions"><button id="start">Activer BAO</button></div>
 <button id="back" hidden>Retour à l’accueil</button>
 <p id="off" hidden>Tape deux fois sur BAO pour le rendormir.</p>
 </main>
 <footer><a href="tests/sensors.html">Diagnostic des capteurs</a></footer>
-<script type="module" src="js/app.js"></script>
+<script src="js/voix-liste.js?v=15"></script>
+<script src="js/voice.js?v=15"></script>
+<script src="js/audio.js?v=15"></script>
+<script src="js/motion.js?v=15"></script>
+<script src="js/sound.js?v=15"></script>
+<script src="js/exercises.js?v=15"></script>
+<script src="js/emotions.js?v=15"></script>
+<script src="js/detection.js?v=15"></script>
+<script src="js/breathing.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
+</body>
 </html>

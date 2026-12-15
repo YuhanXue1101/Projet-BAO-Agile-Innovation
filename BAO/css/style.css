@@ -6,7 +6,9 @@ strong {font:bold 40px/1 system-ui; letter-spacing:-3px}
 strong span {color:#eb8454}
 button {border:0; background:#216755; color:white; border-radius:22px; min-height:54px; padding:10px 18px; font: bold 18px system-ui; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
 button:active:enabled {transform:scale(.97)}
-#voice {background:#e5efdf; color:#275548; font-size:15px; min-height:44px}
+.toggles {display:flex; gap:8px}
+#voice,#pocket {background:#e5efdf; color:#275548; font-size:15px; min-height:44px; padding:8px 12px; white-space:nowrap}
+#pocket[aria-pressed="true"] {background:#fff200; color:#1a1300; box-shadow:0 0 0 3px #1a1300}
 #back {margin-top:12px; min-height:46px; font-size:17px}
 #off {font-size:15px; margin:14px 0 0}
 .up footer, body[data-state="sleep"] footer {display:none}
@@ -107,4 +109,91 @@ body[data-state="interact"] #hint {margin-bottom:10px}
 @media (prefers-reduced-motion:reduce) {
   .rocking-guide::before {animation-timing-function:steps(1,end); animation-direction:normal; animation-duration:2s; animation-name:rock-sides}
   @keyframes rock-sides {50% {transform:translateX(500%)}}
+}
+
+/* Dessin de l’exercice, sous BAO : BAO reste au centre et cliquable comme avant */
+#stage {display:none; width:min(62%,210px); height:auto; aspect-ratio:1; margin:-6px auto 10px; overflow:visible}
+.breath #stage {display:block}
+body[data-state="breath"] .land {height:clamp(130px,26svh,260px)}
+body[data-state="breath"] h1 {margin-top:6px}
+body[data-state="breath"] p {margin-bottom:4px}
+.go {font-size:21px}
+.dot {fill:#e2574c; stroke:#fff; stroke-width:3}
+.v-cone {fill:#8a5a44}
+.v-lava {fill:#ff6a2b}
+.v-rim {stroke:#5c3a2b; stroke-width:7; stroke-linecap:round}
+.v-burst circle {fill:#ffb02e}
+.h-palm {fill:#ffd9b0}
+.h-finger {stroke:#ffd9b0; stroke-width:26; stroke-linecap:round}
+.h-finger.done {stroke:#ffc58f}
+.h-finger.active {stroke:#ffb06b}
+.h-trail {stroke:#e2574c; stroke-width:6; stroke-linecap:round}
+.c-bar {fill:#6e3f26}
+.c-sq {fill:#8d5634}
+.c-side {stroke:#ffd36b; stroke-width:9; stroke-linecap:round}
+.e-loop {fill:none; stroke:#bfe5d6; stroke-width:11; stroke-linecap:round; stroke-linejoin:round}
+.e-loop.active {stroke:#3fa978}
+/* Mode poche : couleurs vives et contrastées, gros textes */
+body.poche {background:#5b21d6; color:#fff; --halo:#a78bfa}
+body.poche[data-emotion="colere"] {background:#ff1f3d; --halo:#ffb000}
+body.poche[data-emotion="peur"] {background:#ffb700; color:#1a1300; --halo:#fff36b}
+body.poche[data-emotion="tristesse"] {background:#0066ff; --halo:#33e1ff}
+body.poche[data-emotion="joie"] {background:#00b84a; --halo:#c6ff3d}
+.poche strong span {color:#fff200}
+.poche h1 {font-size:clamp(30px,8vw,42px)}
+.poche #hint {font-size:19px; font-weight:bold}
+body.poche[data-emotion="peur"] strong span {color:#1a1300}
+body.poche[data-state="prepare"] .land {height:clamp(150px,30svh,300px)}
+.poche #actions button {background:#fff200; color:#1a1300; border:4px solid #1a1300; font-size:21px}
+.poche #actions button.colere {background:#ff1f3d; color:#fff}
+.poche #actions button.peur {background:#ffb700}
+.poche #actions button.tristesse {background:#0066ff; color:#fff}
+.poche #actions button.joie {background:#00d65a}
+.poche #actions button.stop {background:#fff; font-size:17px}
+.poche .land:before,.poche .land:after {color:#fff200}
+.poche a {color:#fff}
+.poche #light {background:#fff; box-shadow:0 0 36px #fff200}
+.poche .dot {fill:#fff200; stroke:#1a1300; stroke-width:4}
+.poche .v-cone {fill:#5a2a10}
+.poche .v-lava {fill:#ff7a00}
+.poche .v-burst circle {fill:#fff200}
+.poche .h-palm,.poche .h-finger {fill:#ffe0bd; stroke:#ffe0bd}
+.poche .h-finger.done {stroke:#ffb36b}
+.poche .h-finger.active {stroke:#ff7a00}
+.poche .h-trail {stroke:#1a1300}
+.poche .c-side {stroke:#fff200}
+.poche .e-loop {stroke:rgba(255,255,255,.45)}
+.poche .e-loop.active {stroke:#fff200}
+.poche #back {background:#fff; color:#1a1300; border:4px solid #1a1300}
+.poche #actions .secondary {background:#fff; color:#1a1300}
+.poche #actions progress {accent-color:#fff200}
+.poche .rocking-guide {background:#fff; border-color:#1a1300}
+
+/* Détection de l’émotion par le souffle */
+body[data-state="detect"] .land {height:clamp(115px,23svh,210px)}
+body[data-state="detect"] #actions {gap:8px}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-state="detect"] #bao svg {scale:var(--inflation,1); transition:scale .22s ease-out}
+}
+
+/* ---------- Confort sur téléphone ---------- */
+/* Pas de zoom au double toucher, pas de flash gris, pas de sélection de texte par appui long, pas de rebond. */
+html {touch-action:manipulation; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; -webkit-text-size-adjust:100%; text-size-adjust:100%}
+body {overscroll-behavior:none}
+header, .land, section, #actions, #off {-webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+/* Petits écrans (iPhone SE, petits Android) : en-tête sur une ligne. */
+@media (max-width:380px) {
+  header {padding:8px 10px}
+  strong {font-size:32px}
+  .toggles {gap:6px}
+  #voice, #pocket {font-size:13px; padding:6px 9px; min-height:44px}
+}
+/* Pendant l’exercice, tout tient dans l’écran sans défiler. */
+#stage {width:min(62%, 210px, 27svh)}
+@media (max-height:700px) {
+  body[data-state="breath"] .land {height:clamp(110px,22svh,200px)}
+  body[data-state="breath"] #off, body[data-state="prepare"] #off {display:none}
+  body[data-state="breath"] #back, body[data-state="prepare"] #back {margin-top:6px}
+  .poche h1 {font-size:clamp(26px,7vw,36px)}
+  .poche #hint {font-size:17px}
 }

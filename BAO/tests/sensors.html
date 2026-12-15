@@ -1,9 +1,12 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="fr">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnostic BAO</title>
 <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
 <main class="diagnostic">
 <a href="../index.html">← Accueil BAO</a>
 <h1>Diagnostic des capteurs</h1>
@@ -14,6 +17,21 @@
 <output id="acc"></output><output id="gyro"></output>
 <output id="deviceorientation">Orientation • non demandée</output>
 <output id="angles"></output>
+</article>
+<article><h2>Voix de BAO (extraits enregistrés)</h2>
+<p>Charge les 47 extraits, puis fait parler BAO. Indique si c’est l’extrait ou la voix du téléphone.</p>
+<button id="voicecheck">Tester la voix de BAO</button>
+<output id="voiceresult">Non testé</output>
+</article>
+<article><h2>Sons de respiration</h2>
+<p>Joue une inspiration puis un souffle, comme en mode poche. Monter le volume média et couper le mode silencieux.</p>
+<button id="breathtest">Tester le souffle</button>
+<output id="breathstate">Non testé</output>
+</article>
+<article><h2>Souffle → émotion</h2>
+<p>Souffle vers le bas du téléphone après « Souffle ! ». Les mesures servent à régler les seuils de js/detection.js.</p>
+<button id="guess">Tester la détection</button>
+<output id="guessed">Non demandé</output>
 </article>
 <article><h2>Microphone</h2>
 <p>Seul le niveau sonore est calculé. Aucun son enregistré ou envoyé.</p>
@@ -26,10 +44,14 @@
 <article><h2>Appui prolongé</h2><button id="hold">Maintenir 2 secondes</button>
 <output id="result">En attente</output></article>
 </main>
-<script type="module">
-import {startMotion, stopMotion} from "../js/motion.js";
-import {startAudio, stopAudio} from "../js/audio.js";
-import {speak, silence} from "../js/voice.js";
+<script src="../js/voix-liste.js"></script>
+<script src="../js/voice.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/motion.js"></script>
+<script src="../js/detection.js"></script>
+<script src="../js/sound.js"></script>
+<script>
+const {startMotion, stopMotion, startAudio, stopAudio, speak, silence} = window.BAO;
 const el = id => document.getElementById(id);
 const show = (id, value) => el(id).textContent = value;
 show("secure", window.isSecureContext ? "Contexte sécurisé. Teste chaque fonction séparément." : "Contexte non sécurisé. Ouvre la page en HTTPS sur iPhone.");
@@ -74,7 +96,7 @@ el("mute").onclick = () => {
   el("meter").value = 0;
   show("level","");
 };
-el("talk").onclick = () => speak("Bonjour, je suis BAO !", status => show("speech",status));
+el("talk").onclick = () => speak("Bonjour, je suis BAO !", status => show("speech", status + " • voix : " + window.BAO.voiceName()));
 // US-04 : ce test mesure une durée, jamais une pression physique.
 const hold = el("hold");
 let timer;
@@ -103,5 +125,49 @@ function stopAll() {
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopAll(); });
 window.addEventListener("pagehide", stopAll);
+// Test de la détection de l’émotion par le souffle (mêmes calculs que l’appli).
+document.getElementById("guess").onclick = () => {
+  const out = document.getElementById("guessed");
+  const analyse = window.BAO.emotionDetector();
+  out.textContent = "Calme… mesure du bruit ambiant";
+  startAudio(status => { if (!/accordée|attente/.test(status)) out.textContent = "Micro • " + status; }, level => {
+    const r = analyse(level, performance.now());
+    if (r.phase === "ecoute") out.textContent = "Souffle ! " + Math.round(100 * r.progress) + " %";
+    if (r.phase === "fini") {
+      stopAudio();
+      const m = r.mesures || {};
+      out.textContent = "Émotion proposée : " + (r.emotion || "aucune (pas assez de souffle)") +
+        "\nDurée : " + (m.duree ?? "–") + " ms • À-coups : " + (m.aCoups ?? "–") +
+        "\nForce : " + (m.force ?? "–") + " × le seuil • Tremblement : " + (m.tremblement ?? "–");
+    }
+  });
+};
+// Test des sons du mode poche (même code que l’appli).
+document.getElementById("breathtest").onclick = () => {
+  const out = document.getElementById("breathstate");
+  window.BAO.unlockSound();
+  out.textContent = "Inspiration…";
+  window.BAO.phaseSound("in", 3000);
+  setTimeout(() => { out.textContent = "Souffle…"; window.BAO.phaseSound("out", 3000); }, 3000);
+  setTimeout(() => { out.textContent = "Terminé. Tu as entendu le souffle ? Sinon : volume média, mode silencieux, ou dis-le-nous."; }, 6200);
+};
+// Test des extraits de voix : chargement de tous les fichiers, puis lecture d’une phrase.
+document.getElementById("voicecheck").onclick = async () => {
+  const out = document.getElementById("voiceresult");
+  out.textContent = "Chargement des extraits…";
+  const r = await window.BAO.checkVoices();
+  let lines = "Extraits chargés : " + r.ok + " / " + r.total + (r.erreur ? "\nErreur : " + r.erreur : "");
+  out.textContent = lines + "\nLecture de « Bonjour, je suis BAO ! »…";
+  let systeme = false;
+  const tts = speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak = u => { systeme = true; tts(u); };
+  speak("Bonjour, je suis BAO !", status => {
+    if (/terminée|Erreur|Indisponible/.test(status)) {
+      speechSynthesis.speak = tts;
+      out.textContent = lines + "\nVoix entendue : " + (systeme ? "VOIX DU TÉLÉPHONE (secours) • " + (window.BAO.voiceError() || "raison inconnue") : "extrait enregistré ✅");
+    }
+  });
+};
 </script>
+</body>
 </html>

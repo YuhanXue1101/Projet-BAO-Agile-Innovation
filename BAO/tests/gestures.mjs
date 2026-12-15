@@ -1,6 +1,11 @@
 // Tests hors navigateur, uniquement avec des valeurs simulées.
 import assert from "node:assert/strict";
-import { breathDetector, rockingDetector, hugDetector } from "../js/emotions.js";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+// emotions.js est un script classique (ouverture par double-clic) : on le charge comme le navigateur.
+const window = {BAO: {startAudio() {}, stopAudio() {}, startMotion() {}, stopMotion() {}}};
+vm.runInNewContext(readFileSync(new URL("../js/emotions.js", import.meta.url), "utf8"), {window, performance});
+const { breathDetector, rockingDetector, hugDetector } = window.BAO;
 
 const blow = breathDetector();
 for (let t = 0; t < 700; t += 20) assert.equal(blow(.004, t), null);
