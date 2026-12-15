@@ -31,12 +31,15 @@ function screen(next, title, hint = "") {
   document.body.classList.toggle("up", !["home", "sleep"].includes(next));
   document.body.classList.toggle("breath", next === "breath");
   document.body.dataset.state = next;
-  if (next === "home" || next === "choose") delete document.body.dataset.emotion;
+  if (["home", "sleep", "choose"].includes(next)) {
+    delete document.body.dataset.emotion;
+    resetTap();
+  }
   if (next !== "prepare") clearFace();
   get("bao").disabled = next === "home";
-  get("bao").setAttribute("aria-label", next === "sleep" ? "Réveiller BAO" : "Éteindre BAO");
+  get("bao").setAttribute("aria-label", next === "sleep" ? "Réveiller BAO" : "Rendormir BAO");
   get("off").hidden = next === "home" || next === "sleep";
-  if (next === "home" || next === "sleep") resetTap();
+  get("back").hidden = !["prepare", "breath", "done"].includes(next);
   get("title").textContent = title;
   get("hint").textContent = hint;
   actions.replaceChildren();
@@ -59,6 +62,9 @@ function home() {
 }
 function activate() {
   // TODO US-01 : demander ici le mouvement lors du clic quand il sera utilisé.
+  sleep();
+}
+function sleep() {
   screen("sleep", "Chut, BAO dort…", "Tape-moi deux fois pour me réveiller.");
   say("Tape-moi deux fois pour me réveiller.");
 }
@@ -80,9 +86,8 @@ get("bao").onclick = () => {
     }
     return;
   }
-  resetTap();
   if (state === "sleep") choose();
-  else home();
+  else sleep();
 };
 function choose() {
   const greeting = "Bonjour, quelle est ton émotion ?";
@@ -131,5 +136,6 @@ get("voice").onclick = event => {
   event.currentTarget.textContent = voice ? "Voix activée" : "Voix coupée";
   event.currentTarget.setAttribute("aria-pressed", String(voice));
 };
+get("back").onclick = choose;
 get("start").onclick = activate;
 window.addEventListener("pagehide", home);

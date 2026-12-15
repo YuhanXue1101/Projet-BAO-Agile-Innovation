@@ -12,7 +12,7 @@ Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nom
 
 ## Essai à la souris ou au doigt
 
-Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Sélectionner **Joie**. La respiration commence automatiquement cinq secondes après le choix. Taper deux fois sur BAO pour l’éteindre à tout moment après son réveil. Inspirer pendant que le halo grandit et expirer quand il diminue. Après cinq cycles de 3 + 3 secondes, vérifier « Bravo ! » puis revenir à l’accueil. Vérifier aussi qu’un retour en cours d’exercice annule la minuterie.
+Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Sélectionner **Joie**. La respiration commence automatiquement cinq secondes après le choix. Le bouton **Retour à l’accueil** ramène au choix des émotions. Deux tapes sur BAO le rendorment. Deux nouvelles tapes le réveillent sans repasser par l’activation. Inspirer pendant que le halo grandit et expirer quand il diminue. Après cinq cycles de 3 + 3 secondes, vérifier « Bravo ! » puis revenir à l’accueil. Vérifier aussi qu’un retour en cours d’exercice annule la minuterie.
 
 Le bouton de voix coupe ou réactive les prochaines phrases. Les trois autres émotions ouvrent un aperçu suivi de la respiration automatique. Le même parcours sert de mode ordinateur sans capteurs. Aucune autorisation de capteur n’est nécessaire à l’accueil.
 
@@ -49,7 +49,7 @@ BAO/
 | US-04 Peur | Écran provisoire | Appui de 2 s dans le diagnostic uniquement |
 | US-05 Tristesse | Écran provisoire | Mesures brutes dans le diagnostic uniquement |
 | US-06 Joie | Implémentée | « Super ! » et invitation à respirer |
-| Respiration commune | Implémentée | Halo bleu pendant 30 s, félicitations et retour par double appui |
+| Respiration commune | Implémentée | Halo bleu pendant 30 s, félicitations et retour au choix des émotions par bouton |
 
 ## Déploiement GitHub Pages après accord de l’équipe
 
