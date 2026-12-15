@@ -1,4 +1,4 @@
-import { startAudio, stopAudio } from "./audio.js";
+﻿import { startAudio, stopAudio } from "./audio.js";
 import { startMotion, stopMotion } from "./motion.js";
 
 // US-03 : mesurer le bruit ambiant, puis chercher un son continu.
@@ -47,12 +47,12 @@ export function rockingDetector() {
   function reset() {
     count = direction = impulse = sustained = 0;
   }
-  return (x, now, threshold = .85) => {
+  return (x, now, threshold = .72) => {
     const dt = now - last;
     last = now;
     if (dt > 200 || now - start > 2100) reset();
     // Laisser le téléphone se stabiliser après un à-coup violent.
-    if (Math.abs(x) > 5 * threshold) {
+    if (Math.abs(x) > 6 * threshold) {
       reset();
       blockedUntil = now + 600;
     }
@@ -64,8 +64,8 @@ export function rockingDetector() {
       if (direction) {
         const duration = now - start;
         // L’intégrale de l’accélération favorise les gestes amples et réguliers.
-        const valid = duration >= 650 && duration <= 2100 &&
-          sustained >= 220 && impulse >= .48 * threshold;
+        const valid = duration >= 450 && duration <= 2100 &&
+          sustained >= 120 && impulse >= .28 * threshold;
         count = valid ? count + 1 : 0;
       }
       direction = sign;
@@ -90,7 +90,7 @@ function sadness({ hint, progress, fail }) {
     const linear = event.acceleration?.x;
     const raw = event.accelerationIncludingGravity?.x;
     if (!Number.isFinite(linear) && !Number.isFinite(raw)) return;
-    if (!ready) hint("De gauche à droite, fais de grands gestes doux. Une seconde de chaque côté.");
+    if (!ready) hint("Balance-moi doucement de gauche à droite.");
     ready = true;
     const now = performance.now();
     if (Number.isFinite(linear)) progress(detect(linear, now));
@@ -98,7 +98,7 @@ function sadness({ hint, progress, fail }) {
       // Retirer la composante fixe liée à l’inclinaison initiale.
       if (baseline === undefined) baseline = raw;
       baseline += .025 * (raw - baseline);
-      progress(detect(raw - baseline, now, 1.1));
+      progress(detect(raw - baseline, now, .95));
     }
   }, false);
   return stopMotion;

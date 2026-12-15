@@ -21,10 +21,12 @@ function simulate(halfPeriod, amplitude, step = 20) {
   return peak;
 }
 for (const step of [16, 33, 50, 100]) {
-  for (const fast of [100, 180, 300, 450, 550]) {
+  for (const fast of [100, 180, 300, 350]) {
     assert.equal(simulate(fast, 3, step), 0);
   }
   assert.equal(simulate(1000, .6, step), 0);
+  assert.equal(simulate(550, 1.1, step), 1);
+  assert.equal(simulate(850, .85, step), 1);
   assert.equal(simulate(900, 1.4, step), 1);
   assert.equal(simulate(1250, 1.2, step), 1);
   assert.equal(simulate(1000, 7, step), 0);

@@ -142,31 +142,29 @@ function interact(emotion) {
     hint(message);
     retry.hidden = false;
   }
-  // L’appui de secours reste disponible même sans autorisation de mouvement.
-  if (emotion.id === "peur") {
-    const hold = button("Ou appuie ici 2 secondes", () => {}, "hold");
-    function cancelHold() {
-      if (!holding) return;
-      holding = false;
-      cancelAnimationFrame(frame);
-      bar.value = 0;
-    }
-    hold.onpointerdown = event => {
-      if (!event.isPrimary || event.button !== 0 || holding) return;
-      hold.setPointerCapture(event.pointerId);
-      holding = true;
-      const start = performance.now();
-      function tick() {
-        if (!active || !holding) return;
-        bar.value = (performance.now() - start) / 2000;
-        if (bar.value >= 1) complete();
-        else frame = requestAnimationFrame(tick);
-      }
-      tick();
-    };
-    hold.onpointerup = hold.onpointercancel = hold.onlostpointercapture = cancelHold;
-    hold.oncontextmenu = event => event.preventDefault();
+  // Même solution tactile pour les trois gestes, même si le capteur est refusé.
+  const hold = button("Ou appuie ici 2 secondes", () => {}, "hold");
+  function cancelHold() {
+    if (!holding) return;
+    holding = false;
+    cancelAnimationFrame(frame);
+    bar.value = 0;
   }
+  hold.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || holding) return;
+    hold.setPointerCapture(event.pointerId);
+    holding = true;
+    const start = performance.now();
+    function tick() {
+      if (!active || !holding) return;
+      bar.value = (performance.now() - start) / 2000;
+      if (bar.value >= 1) prepare("Merci d’être là !", "", null);
+      else frame = requestAnimationFrame(tick);
+    }
+    tick();
+  };
+  hold.onpointerup = hold.onpointercancel = hold.onlostpointercapture = cancelHold;
+  hold.oncontextmenu = event => event.preventDefault();
   const retry = button("Réessayer", () => interact(emotion), "secondary");
   retry.hidden = true;
   button("Passer à la respiration", () => prepare("Prenons une pause", "", null, false), "secondary");
