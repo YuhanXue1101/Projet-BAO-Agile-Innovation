@@ -1,12 +1,16 @@
 import { speak, silence } from "./voice.js";
 import { emotions } from "./emotions.js";
 import { breathe } from "./breathing.js";
+import { pick } from "./exercises.js";
+import { unlockSound, phaseSound, stopSounds, vibrate } from "./sound.js";
 
 const get = id => document.getElementById(id);
 const actions = get("actions");
 let state = "home";
 let voice = true;
-let timer, countdown, tapTimer, faceTimer, stopAnimation, firstTap = -Infinity;
+let pocket = readPocket();
+let current = null;
+let timers = [], tapTimer, faceTimer, stopAnimation, wakeLock, firstTap = -Infinity, generation = 0;
 
 // BAO mime l’émotion choisie quelques secondes, puis reprend son visage de base.
 const FACE_DURATION = 3500;
@@ -20,18 +24,30 @@ function clearFace() {
   delete document.body.dataset.face;
 }
 
+// Minuteurs liés à l’écran courant : tous annulés au changement d’écran.
+function later(action, ms) {
+  timers.push(setTimeout(action, ms));
+}
+function every(action, ms) {
+  timers.push(setInterval(action, ms));
+}
+
 // Chaque transition libère les ressources de l’écran précédent.
 function screen(next, title, hint = "") {
-  clearTimeout(timer);
-  clearInterval(countdown);
+  generation++;
+  timers.forEach(clearTimeout);
+  timers = [];
   stopAnimation?.();
   stopAnimation = null;
   silence();
+  stopSounds();
+  releaseAwake();
   state = next;
   document.body.classList.toggle("up", !["home", "sleep"].includes(next));
   document.body.classList.toggle("breath", next === "breath");
   document.body.dataset.state = next;
   if (next === "home" || next === "choose") delete document.body.dataset.emotion;
+  if (next !== "breath") delete document.body.dataset.exercise;
   if (next !== "prepare") clearFace();
   get("bao").disabled = next === "home";
   get("bao").setAttribute("aria-label", next === "sleep" ? "Réveiller BAO" : "Éteindre BAO");
@@ -50,14 +66,58 @@ function button(label, click, style = "") {
   actions.append(element);
   return element;
 }
-function say(text) {
-  if (voice) speak(text);
+
+// Parle, puis lance « then » quand la phrase est finie (ou après un délai de secours).
+function say(text, then) {
+  const turn = generation;
+  let done = false;
+  const go = () => {
+    if (done || turn !== generation) return;
+    done = true;
+    then?.();
+  };
+  if (voice && text) {
+    speak(text, status => {
+      if (/terminée|Erreur|Indisponible/.test(status)) go();
+    });
+  }
+  if (then) later(go, voice ? 3000 + text.length * 85 : 6000);
 }
+
+// ---------- Mode poche : couleurs vives, guidage par la voix, les sons et les vibrations ----------
+function readPocket() {
+  try { return localStorage.getItem("bao-poche") === "1"; } catch { return false; }
+}
+function applyPocket() {
+  document.body.classList.toggle("poche", pocket);
+  const toggle = get("pocket");
+  toggle.setAttribute("aria-pressed", String(pocket));
+  toggle.textContent = pocket ? "🎒 Poche ✓" : "🎒 Mode poche";
+  if (state === "home") get("hint").textContent = homeHint();
+}
+function homeHint() {
+  return pocket ? "Mode poche : je te guide avec ma voix et des sons, pas besoin de regarder l’écran." : "Ton petit bulbe à optimisme";
+}
+async function keepAwake() {
+  const turn = generation;
+  try {
+    const lock = await navigator.wakeLock?.request("screen");
+    if (turn === generation) wakeLock = lock;
+    else lock?.release();
+  } catch {}
+}
+function releaseAwake() {
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+}
+
+// ---------- Parcours ----------
 function home() {
-  screen("home", "Bonjour, je suis BAO", "Ton petit bulbe à optimisme");
+  screen("home", "Bonjour, je suis BAO", homeHint());
   button("Activer BAO", activate);
 }
 function activate() {
+  unlockSound();
   // TODO US-01 : demander ici le mouvement lors du clic quand il sera utilisé.
   screen("sleep", "Chut, BAO dort…", "Tape-moi deux fois pour me réveiller.");
   say("Tape-moi deux fois pour me réveiller.");
@@ -69,6 +129,7 @@ function resetTap() {
 }
 get("bao").onclick = () => {
   if (state === "home") return;
+  unlockSound();
   const now = performance.now();
   if (now - firstTap > 900) {
     firstTap = now;
@@ -87,7 +148,7 @@ get("bao").onclick = () => {
 function choose() {
   const greeting = "Bonjour, quelle est ton émotion ?";
   screen("choose", greeting);
-  say(greeting);
+  say(pocket ? greeting + " Colère, peur, tristesse ou joie ?" : greeting);
   for (const emotion of emotions) {
     const option = button(emotion.label, () => select(emotion), emotion.id);
     const icon = document.createElement("span");
@@ -98,38 +159,86 @@ function choose() {
 }
 function select(emotion) {
   if (state !== "choose") return;
+  unlockSound();
+  current = emotion;
   document.body.dataset.emotion = emotion.id;
-  const title = emotion.preview ? emotion.label : "Super !";
-  screen("prepare", title, emotion.preview ? emotion.preview() : "Merci de partager ta joie !");
+  const message = emotion.message();
+  screen("prepare", emotion.title, message);
   showFace(emotion.id);
-  if (!emotion.preview) say(title);
-
-  // L’invitation fait partie des cinq secondes qui suivent le choix.
-  const deadline = performance.now() + 5000;
-  timer = setTimeout(() => {
-    get("title").textContent = "On respire ensemble ?";
-    say("On respire ensemble ?");
-    function tick() {
-      const remaining = Math.ceil((deadline - performance.now()) / 1000);
-      if (remaining > 0) get("hint").textContent = "On commence dans " + remaining + "…";
-    }
-    tick();
-    countdown = setInterval(tick, 200);
-    timer = setTimeout(startBreathing, Math.max(0, deadline - performance.now()));
-  }, 2000);
+  say(emotion.title + " ! " + message);
+  later(explain, 2600);
 }
-function startBreathing() {
-  screen("breath", "");
-  stopAnimation = breathe(get("light"), get("title"), get("hint"), () => {
-    screen("done", "Bravo !", "Tu as fait cinq respirations.");
-    say("Bravo !");
+
+// BAO présente l’exercice (texte + voix), puis compte 3, 2, 1. Le bouton permet de commencer tout de suite.
+function explain() {
+  const exercise = current.exercise;
+  // À l’écran, la version courte ; en mode poche, la voix lit une version faite pour l’oreille.
+  const intro = pocket ? exercise.pocketIntro : exercise.intro;
+  get("title").textContent = exercise.icon + " " + exercise.name;
+  get("hint").textContent = exercise.intro;
+  const go = button("C’est parti !", startBreathing, "go");
+  say(pocket ? intro : exercise.name + ". " + intro, () => {
+    let left = 3;
+    const tick = () => {
+      if (left === 0) return startBreathing();
+      go.textContent = "C’est parti ! " + left;
+      if (pocket) phaseSound("tick", 100);
+      left--;
+    };
+    tick();
+    every(tick, 1000);
   });
 }
-get("voice").onclick = event => {
-  voice = !voice;
+function startBreathing() {
+  const exercise = current.exercise;
+  screen("breath", "");
+  document.body.dataset.exercise = exercise.id;
+  if (pocket) keepAwake();
+  button("Arrêter", choose, "stop");
+  stopAnimation = breathe({
+    exercise,
+    stage: get("stage"),
+    title: get("title"),
+    hint: get("hint"),
+    cue: step => cue(exercise, step),
+    finish: () => finish(exercise)
+  });
+}
+// Consignes de chaque phase. En mode poche, tout passe par l’oreille (et la vibration si possible).
+function cue(exercise, {phase, cycle}) {
+  if (pocket) {
+    phaseSound(phase.sound || phase.kind, phase.ms, exercise.ticks);
+    if (phase.kind === "in") vibrate(200);
+    else if (phase.kind === "out") vibrate([80, 60, 80]);
+    say(pick(phase.say, cycle));
+  } else if (cycle === 0) {
+    say(phase.label);
+  }
+}
+function finish(exercise) {
+  screen("done", "Bravo !", exercise.doneText);
+  say(pocket ? "Bravo ! " + exercise.doneText + " Tape deux fois sur BAO pour l’éteindre." : "Bravo !");
+  button("🔁 Encore une fois", startBreathing);
+  button("💬 Changer d’émotion", choose, "stop");
+}
+
+// ---------- Boutons du haut ----------
+function setVoice(on) {
+  voice = on;
   if (!voice) silence();
-  event.currentTarget.textContent = voice ? "Voix activée" : "Voix coupée";
-  event.currentTarget.setAttribute("aria-pressed", String(voice));
+  get("voice").textContent = voice ? "Voix activée" : "Voix coupée";
+  get("voice").setAttribute("aria-pressed", String(voice));
+}
+get("voice").onclick = () => setVoice(!voice);
+get("pocket").onclick = () => {
+  pocket = !pocket;
+  try { localStorage.setItem("bao-poche", pocket ? "1" : "0"); } catch {}
+  unlockSound();
+  // Le mode poche repose sur la voix : on la rallume.
+  if (pocket && !voice) setVoice(true);
+  applyPocket();
+  if (state !== "breath") say(pocket ? "Mode poche activé. Je te guide avec ma voix et des sons." : "Mode poche désactivé.");
 };
 get("start").onclick = activate;
 window.addEventListener("pagehide", home);
+applyPocket();

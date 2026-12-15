@@ -12,9 +12,28 @@ Projet étudiant Agile et Innovation mené en Scrum. BAO aide les enfants à nom
 
 ## Essai à la souris ou au doigt
 
-Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Sélectionner **Joie**. La respiration commence automatiquement cinq secondes après le choix. Taper deux fois sur BAO pour l’éteindre à tout moment après son réveil. Inspirer pendant que le halo grandit et expirer quand il diminue. Après cinq cycles de 3 + 3 secondes, vérifier « Bravo ! » puis revenir à l’accueil. Vérifier aussi qu’un retour en cours d’exercice annule la minuterie.
+Cliquer sur **Activer BAO**, puis deux fois sur le personnage en moins de 900 ms. Choisir une émotion. BAO mime l’émotion, la nomme, puis présente l’exercice de respiration adapté (texte et voix). L’exercice démarre seul après la présentation et un compte à rebours de 3 secondes, ou tout de suite avec **C’est parti !**. Le bouton **Arrêter** revient au choix des émotions. Taper deux fois sur BAO pour l’éteindre à tout moment après son réveil. À la fin, « Bravo ! » propose **Encore une fois** ou **Changer d’émotion**.
 
-Le bouton de voix coupe ou réactive les prochaines phrases. Les trois autres émotions ouvrent un aperçu suivi de la respiration automatique. Le même parcours sert de mode ordinateur sans capteurs. Aucune autorisation de capteur n’est nécessaire à l’accueil.
+| Émotion | Exercice | Déroulé à l’écran | Durée |
+| --- | --- | --- | --- |
+| Colère | 🌋 Le volcan | La lave monte (inspirer fort en levant les bras), le volcan explose (souffler d’un coup en baissant les bras), puis une pause calme | 5 × (3 + 1,5 + 1,5 s) |
+| Peur | ✋ La main | Un point monte le long d’un doigt (inspirer) puis redescend (expirer), du pouce au petit doigt | 5 × (3,5 + 3,5 s) |
+| Tristesse | 🍫 La tablette de chocolat | Un point suit un côté du carré (inspirer 4 s) puis le côté suivant (expirer 4 s) | 4 × (4 + 4 s) |
+| Joie | ♾️ Le grand huit | Un point suit la boucle gauche d’un 8 couché (inspirer) puis la boucle droite (expirer) : pour canaliser la joie débordante | 5 × (3 + 3 s) |
+
+Les exercices « Fatigue / Ascenseur » et « Agitation » seuls n’ont pas été ajoutés : BAO garde ses quatre émotions.
+
+## Mode poche
+
+Le bouton **🎒 Mode poche** en haut de l’écran active une version utilisable sans regarder l’écran. Le choix est mémorisé sur l’appareil.
+
+- **Couleurs vives** et contrastées, textes et boutons plus gros.
+- **Voix** : la voix est rallumée automatiquement. BAO lit une présentation faite pour l’oreille (« pose ta main sur ta jambe… »), puis donne une consigne courte à chaque phase (« L’index. Monte et inspire », « Boum ! »).
+- **Sons** : son qui monte = inspirer, son qui descend = expirer, explosion pour le volcan, petits tics pour compter les secondes de la tablette de chocolat.
+- **Vibrations** sur Android (Safari sur iPhone ne les gère pas).
+- **Écran maintenu allumé** pendant l’exercice quand le navigateur le permet, pour que le guidage ne s’arrête pas.
+
+Les exercices sont adaptés au toucher : la main ouverte posée sur la jambe, le carré ou le 8 dessinés du doigt sur la jambe ou dans l’air.
 
 ## Organisation
 
@@ -27,7 +46,9 @@ BAO/
 ├── js/
 │   ├── app.js              états et transitions
 │   ├── emotions.js         choix et scénarios
-│   ├── breathing.js        lumière et minuterie
+│   ├── exercises.js        exercices de respiration et leurs dessins
+│   ├── breathing.js        moteur commun des exercices
+│   ├── sound.js            sons et vibrations du mode poche
 │   ├── motion.js           mouvement et orientation
 │   ├── audio.js            amplitude du microphone
 │   └── voice.js            synthèse vocale
@@ -49,7 +70,8 @@ BAO/
 | US-04 Peur | Écran provisoire | Appui de 2 s dans le diagnostic uniquement |
 | US-05 Tristesse | Écran provisoire | Mesures brutes dans le diagnostic uniquement |
 | US-06 Joie | Implémentée | « Super ! » et invitation à respirer |
-| Respiration commune | Implémentée | Halo bleu pendant 30 s, félicitations et retour par double appui |
+| Respirations par émotion | Implémentée | Volcan, main, tablette de chocolat, grand huit ; félicitations, recommencer ou changer d’émotion |
+| Mode poche | Implémenté | Couleurs vives, voix, sons, vibrations, écran maintenu allumé |
 
 ## Déploiement GitHub Pages après accord de l’équipe
 
@@ -74,7 +96,7 @@ git push origin main
 ## Vérification sur iPhone SE et Safari
 
 1. Ouvrir le lien HTTPS complet dans Safari. Le serveur local Windows ne suffit pas nécessairement. Sur l’iPhone, localhost désigne le téléphone et une adresse réseau en HTTP peut bloquer les capteurs.
-2. Vérifier le parcours Joie en portrait, volume audible, Safari au premier plan. BAO privilégie une voix enfantine française si disponible, sinon une voix française légèrement plus aiguë. La voix et la lecture automatique dépendent de la configuration du téléphone. Le texte reste visible.
+2. Vérifier chaque émotion en portrait, avec et sans mode poche, volume audible, Safari au premier plan. BAO privilégie une voix enfantine française si disponible, sinon une voix française légèrement plus aiguë. La voix et la lecture automatique dépendent de la configuration du téléphone. Le texte reste visible.
 3. Depuis l’accueil, ouvrir **Diagnostic des capteurs**. Toucher **Autoriser et tester**, accepter les demandes puis incliner doucement le téléphone. Vérifier X, Y, Z et la norme en m/s², les vitesses de rotation en °/s et les angles en degrés. Si la gravité est incluse, la norme au repos est voisine de 9,81 m/s².
 4. Arrêter le mouvement. Toucher **Tester le micro**, accepter et parler doucement. Le pourcentage RMS indique une amplitude relative, pas des décibels ni une détection du souffle. Arrêter le micro. Aucun enregistrement audio, stockage ou envoi par le prototype. Les mesures s’arrêtent quand la page est masquée.
 5. Tester la phrase française puis relâcher le bouton d’appui avant et après deux secondes. L’écran mesure la durée du contact et ne mesure aucune force.
