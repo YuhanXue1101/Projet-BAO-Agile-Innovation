@@ -91,3 +91,13 @@ body[data-state="interact"] #hint {margin-bottom:10px}
   }
   .swallow svg {animation:inflate 1.7s ease-in-out}
 }
+
+/* L’indication se déplace du côté à suivre, sans ressembler à un bouton. */
+.direction {font:bold 25px/1.2 system-ui; color:#164873; padding:0 6px 6px}
+.direction:not([hidden]) {display:flex; align-items:center; gap:12px}
+.direction[data-side="right"] {flex-direction:row-reverse}
+.direction::before {
+  content:""; width:54px; height:36px; background:currentColor;
+  clip-path:polygon(0 50%,38% 0,48% 16%,29% 39%,100% 39%,100% 61%,29% 61%,48% 84%,38% 100%);
+}
+.direction[data-side="right"]::before {transform:rotate(180deg)}

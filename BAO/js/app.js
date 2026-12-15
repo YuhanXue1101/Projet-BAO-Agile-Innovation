@@ -123,6 +123,23 @@ function interact(emotion) {
   bar.value = 0;
   bar.setAttribute("aria-label", "Progression du geste");
   actions.append(bar);
+  const rocking = emotion.id === "tristesse";
+  bar.hidden = rocking;
+  const guide = document.createElement("div");
+  guide.hidden = true;
+  if (rocking) {
+    guide.className = "direction";
+    guide.setAttribute("role", "status");
+    actions.append(guide);
+  }
+  // Alterner au rythme de l’enfant, sans modifier la sensibilité du capteur.
+  function guideRocking(value) {
+    const side = Math.round(value * 4) % 2 ? "right" : "left";
+    guide.hidden = false;
+    if (guide.dataset.side === side) return;
+    guide.dataset.side = side;
+    guide.textContent = side === "left" ? "À gauche" : "À droite";
+  }
   let active = true, holding = false, frame, timeout, noData;
   let stop = () => {};
   const hint = text => { if (active && !holding) get("hint").textContent = text; };
@@ -138,14 +155,16 @@ function interact(emotion) {
   function progress(value) {
     if (!active || holding) return;
     clearTimeout(noData);
-    showProgress(value);
-    if (value >= 1) complete();
+    if (value >= 1) return complete();
+    if (rocking) guideRocking(value);
+    else showProgress(value);
   }
   function fail(message) {
     if (!active) return;
     clearTimeout(noData);
     clearTimeout(timeout);
     stop();
+    guide.hidden = true;
     hint(message);
     retry.hidden = false;
   }
@@ -154,6 +173,8 @@ function interact(emotion) {
   function cancelHold() {
     if (!holding) return;
     holding = false;
+    bar.hidden = rocking;
+    guide.hidden = !rocking || !retry.hidden || !guide.dataset.side;
     cancelAnimationFrame(frame);
     showProgress(0);
   }
@@ -161,6 +182,8 @@ function interact(emotion) {
     if (!event.isPrimary || event.button !== 0 || holding) return;
     hold.setPointerCapture(event.pointerId);
     holding = true;
+    guide.hidden = true;
+    bar.hidden = false;
     const start = performance.now();
     function tick() {
       if (!active || !holding) return;
