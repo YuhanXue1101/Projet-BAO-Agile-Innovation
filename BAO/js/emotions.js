@@ -69,7 +69,7 @@ function sadness({ hint, progress, fail }) {
     const linear = event.acceleration?.x;
     const raw = event.accelerationIncludingGravity?.x;
     if (!Number.isFinite(linear) && !Number.isFinite(raw)) return;
-    if (!ready) hint("Balance-moi doucement de gauche à droite.");
+    if (!ready) hint("Suis le repère vert en me berçant doucement.");
     ready = true;
     const now = performance.now();
     if (Number.isFinite(linear)) progress(detect(linear, now));

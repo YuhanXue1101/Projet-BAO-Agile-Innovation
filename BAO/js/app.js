@@ -127,18 +127,13 @@ function interact(emotion) {
   bar.hidden = rocking;
   const guide = document.createElement("div");
   guide.hidden = true;
+  // La jauge donne le rythme. Seul le capteur valide le bercement.
+  let motionReady = false;
   if (rocking) {
-    guide.className = "direction";
-    guide.setAttribute("role", "status");
+    guide.className = "rocking-guide";
+    guide.setAttribute("role", "img");
+    guide.setAttribute("aria-label", "Berce BAO de gauche à droite, une seconde par côté.");
     actions.append(guide);
-  }
-  // Alterner au rythme de l’enfant, sans modifier la sensibilité du capteur.
-  function guideRocking(value) {
-    const side = Math.round(value * 4) % 2 ? "right" : "left";
-    guide.hidden = false;
-    if (guide.dataset.side === side) return;
-    guide.dataset.side = side;
-    guide.textContent = side === "left" ? "À gauche" : "À droite";
   }
   let active = true, holding = false, frame, timeout, noData;
   let stop = () => {};
@@ -156,8 +151,10 @@ function interact(emotion) {
     if (!active || holding) return;
     clearTimeout(noData);
     if (value >= 1) return complete();
-    if (rocking) guideRocking(value);
-    else showProgress(value);
+    if (rocking) {
+      if (!motionReady) guide.hidden = false;
+      motionReady = true;
+    } else showProgress(value);
   }
   function fail(message) {
     if (!active) return;
@@ -174,7 +171,7 @@ function interact(emotion) {
     if (!holding) return;
     holding = false;
     bar.hidden = rocking;
-    guide.hidden = !rocking || !retry.hidden || !guide.dataset.side;
+    guide.hidden = !rocking || !retry.hidden || !motionReady;
     cancelAnimationFrame(frame);
     showProgress(0);
   }

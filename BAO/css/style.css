@@ -92,12 +92,19 @@ body[data-state="interact"] #hint {margin-bottom:10px}
   .swallow svg {animation:inflate 1.7s ease-in-out}
 }
 
-/* L’indication se déplace du côté à suivre, sans ressembler à un bouton. */
-.direction {font:bold 25px/1.2 system-ui; color:#164873; padding:0 6px 6px}
-.direction:not([hidden]) {display:flex; align-items:center; gap:12px}
-.direction[data-side="right"] {flex-direction:row-reverse}
-.direction::before {
-  content:""; width:54px; height:36px; background:currentColor;
-  clip-path:polygon(0 50%,38% 0,48% 16%,29% 39%,100% 39%,100% 61%,29% 61%,48% 84%,38% 100%);
+/* Le repère occupe un sixième de la piste et parcourt les cinq autres. */
+.rocking-guide {
+  width:90%; margin:4px auto 12px; padding:4px;
+  background:#f7fcff; border:2px solid #88b8d7; border-radius:24px;
+  box-shadow:inset 0 2px 4px #16487318;
 }
-.direction[data-side="right"]::before {transform:rotate(180deg)}
+.rocking-guide::before {
+  content:""; display:block; width:calc(100% / 6); height:20px;
+  border-radius:20px; background:#20af63; border:2px solid #107346;
+  box-sizing:border-box; animation:rock-across 1s ease-in-out infinite alternate;
+}
+@keyframes rock-across {to {transform:translateX(500%)}}
+@media (prefers-reduced-motion:reduce) {
+  .rocking-guide::before {animation-timing-function:steps(1,end); animation-direction:normal; animation-duration:2s; animation-name:rock-sides}
+  @keyframes rock-sides {50% {transform:translateX(500%)}}
+}
